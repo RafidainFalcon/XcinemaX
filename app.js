@@ -352,12 +352,27 @@ const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 const snip=m=>m.t||({img:"صورة",once:"صورة مؤقتة",file:"ملف",aud:"رسالة صوتية"})[m.ty]||"";
 async function openMsgs(){show("msgs");sk($("clist"),5,"crow");if(!ucl){ucl=1;onValue(ref(db,"userChats/"+me.uid),s=>{UC=s.val()||{};if(vw=="msgs")drawList()})}
   const [a,b]=await Promise.all([get(ref(db,"following/"+me.uid)),get(ref(db,"followers/"+me.uid))]);FL={...a.val(),...b.val()};drawList()}
-function drawList(){const b=$("clist");b.innerHTML="";
-  const ids=[...new Set([...Object.keys(UC).filter(k=>UC[k].last),...Object.keys(FL)])].filter(i=>i!=me.uid&&!BL[i]&&!isB(i)).sort((x,y)=>(UC[y]?.at||0)-(UC[x]?.at||0));
-  if(!ids.length)b.append(el("div","empty-s","تابع أشخاصاً من صفحة اللحظات أو ادخل بروفايلهم لتبدأ المحادثة"));
-  ids.forEach(u=>{const d=U[u]||{},c=UC[u],r=el("div","crow"+(c?.unread?" un":"")),t=el("div","ct");
-    t.append((()=>{const b=el("b");b.append(nmb(u,d.name));return b})(),el("small",0,c?.last?(c.from===me.uid?"أنت: ":"")+c.last:"رحّب بـ "+(d.name||"صديقك")+" وابدأ المحادثة"));
-    r.append(av(u,d.name),t);if(c?.unread)r.append(el("i","dot"));r.onclick=()=>openChat(u);b.append(r)})}
+let MTAB="inbox";
+function drawList(){drawNotes();const b=$("clist");b.replaceChildren();
+  const conn=u=>!!(FW[u]||FR[u]);
+  const at=u=>UC[u]?.at||0;
+  const ids=[...new Set([...Object.keys(UC).filter(k=>UC[k]&&UC[k].last),...Object.keys(FW||{}),...Object.keys(FR||{})])].filter(i=>i!=me.uid&&!BL[i]&&!isB(i));
+  const inbox=ids.filter(conn).sort((x,y)=>at(y)-at(x));
+  const reqs=ids.filter(i=>!conn(i)&&UC[i]?.last).sort((x,y)=>at(y)-at(x));
+  const mr=$("mreq");
+  if(mr){mr.textContent=MTAB=="req"?tr("messages"):tr("requests")+(reqs.length?" ("+reqs.length+")":"");mr.onclick=()=>{MTAB=MTAB=="req"?"inbox":"req";drawList()}}
+  const q=nz(($("msrch")?.value||"").trim());
+  const L=(MTAB=="req"?reqs:inbox).filter(i=>!q||nz((U[i]?.name||"")+" "+(U[i]?.username||"")).includes(q));
+  if(!L.length)return b.append(el("div","empty-s",MTAB=="req"?"لا توجد طلبات رسائل":"لا توجد محادثات بعد، تابع أشخاصاً أو ادخل بروفايلهم لتبدأ"));
+  L.forEach(u=>{const d=U[u]||{},c=UC[u],r=el("div","crow"+(c?.unread?" un":"")),t=el("div","ct");
+    const nm=el("b");nm.append(nmb(u,d.name));
+    t.append(nm,el("small",0,c?.last?(c.from===me.uid?"أنت: ":"")+c.last:"رحّب بـ "+(d.name||"صديقك")+" وابدأ المحادثة"));
+    r.append(av(u,d.name),t);
+    if(c?.at)r.append(el("small","mtm",ago(c.at)));
+    if(c?.unread)r.append(el("i","dot"));
+    r.onclick=()=>openChat(u);b.append(r)})}
+$("msrch").oninput=drawList;
+
 function openChat(u){peer=u;cid=[me.uid,u].sort().join("_");show("chat");const d=U[u]||{};$("cname").replaceChildren(nmb(u,d.name));$("cav").replaceChildren(av(u,d.name));
   rep=null;$("rbar").hidden=true;$("mt").value="";btnIc();cu.forEach(f=>f());MS=[];rd=0;
   cu=[onValue(query(ref(db,`chats/${cid}/messages`),limitToLast(60)),s=>{MS=[];s.forEach(c=>{MS.push([c.key,c.val()])});drawMsgs();if(vw=="chat")markRead()}),
@@ -482,6 +497,40 @@ async function adTab(t){adt=t;[...$("atabs").children].forEach(b=>b.classList.to
 let ip;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;$("inst").hidden=false});
 $("inst").onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$("inst").hidden=true};
 
+
+/* ---- اللغة (عربي / إنجليزي) ---- */
+const TR={ar:{home:"الرئيسية",moments:"المنشورات",messages:"الرسائل",notifications:"الإشعارات",profile:"حسابي",settings:"الإعدادات",library:"المكتبة",favorites:"المفضلة",history:"سجل المشاهدة",follow:"المتابعات",dev:"المطوّر",logout:"خروج",live:"الغرف المباشرة",account:"الحساب",privacy:"الخصوصية",legal:"المعلومات القانونية",appearance:"المظهر",language:"اللغة",requests:"الطلبات",add_note:"+ ملاحظة",edit:"تعديل",delete:"حذف",reply:"رد",like:"إعجاب",liked:"أُعجب",search_msgs:"ابحث في الرسائل…",note_title:"ملاحظتك",note_ph:"ملاحظة قصيرة (تظهر 24 ساعة)",publish:"نشر",cancel:"إلغاء",your_note:"ملاحظتك",note_liked:"أعجب بملاحظتك",note_saved:"تم حفظ الملاحظة",note_too_long:"الملاحظة طويلة"},
+ en:{home:"Home",moments:"Posts",messages:"Messages",notifications:"Notifications",profile:"Profile",settings:"Settings",library:"Library",favorites:"Favorites",history:"Watch history",follow:"Following",dev:"Developer",logout:"Log out",live:"Live rooms",account:"Account",privacy:"Privacy",legal:"Legal",appearance:"Appearance",language:"Language",requests:"Requests",add_note:"+ Note",edit:"Edit",delete:"Delete",reply:"Reply",like:"Like",liked:"Liked",search_msgs:"Search messages…",note_title:"Your note",note_ph:"Short note (visible 24 hours)",publish:"Post",cancel:"Cancel",your_note:"Your note",note_liked:"liked your note",note_saved:"Note saved",note_too_long:"Note is too long"}};
+let LG=localStorage.xwlang||((navigator.language||"ar").toLowerCase().startsWith("ar")?"ar":"en");
+const tr=k=>(TR[LG]&&TR[LG][k])||TR.ar[k]||k;
+function applyLang(){document.documentElement.lang=LG;document.documentElement.dir=LG=="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=tr(e.dataset.t));
+  document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=tr(e.dataset.tp));
+  document.querySelectorAll("#slang button").forEach(b=>b.classList.toggle("act",b.dataset.v==LG))}
+function setLang(v){LG=v;localStorage.xwlang=v;applyLang();drawNotes();drawList();if(vw=="notifs")drawN()}
+$("slang").onclick=e=>{const v=e.target.closest("button")?.dataset.v;if(v)setLang(v)};
+
+
+/* ---- الملاحظات (تظهر 24 ساعة) ---- */
+let NOTES={};const NTL=24*3600*1000;
+const activeNote=u=>{const n=NOTES[u];return n&&n.t&&(now()-(n.at||0))<NTL?n:null};
+function loadNotes(){onValue(ref(db,"notes"),s=>{NOTES=s.val()||{};drawNotes()},e=>console.warn("notes read failed:",e.code))}
+function drawNotes(){const box=$("nstrip");if(!box)return;box.replaceChildren();
+  const addCard=(u,n,isMe)=>{const c=el("div","ncard");c.append(av(u,U[u]?.name||me.displayName));
+    c.append(el("div","nbub",n?n.t:(isMe?tr("add_note"):"")));
+    c.onclick=()=>isMe?ownNoteMenu():peerNoteMenu(u,n);box.append(c)};
+  addCard(me.uid,activeNote(me.uid),true);
+  [...new Set([...Object.keys(FW||{}),...Object.keys(FR||{})])].filter(u=>u!=me.uid&&!BL[u]&&!isB(u)&&activeNote(u)).forEach(u=>addCard(u,activeNote(u),false))}
+function openNoteDlg(text){$("notein").value=text||"";$("notedlg").showModal();$("notein").focus()}
+function ownNoteMenu(){const n=activeNote(me.uid);if(!n)return openNoteDlg("");
+  menu2([[tr("edit"),()=>openNoteDlg(n.t)],[tr("delete"),()=>remove(ref(db,"notes/"+me.uid)).catch(e=>toast(e.code)),"danger"]])}
+function peerNoteMenu(u,n){const liked=!!(NOTES[u]&&NOTES[u].likes&&NOTES[u].likes[me.uid]);
+  menu2([[tr("reply"),()=>{openChat(u);$("mt").value="↩ "+n.t+": ";$("mt").focus()}],[liked?tr("liked"):tr("like"),()=>{if(liked)return;set(ref(db,`notes/${u}/likes/${me.uid}`),true).then(()=>notify(u,{ty:"nlike",t:n.t.slice(0,60)})).catch(e=>toast(e.code))}]])}
+$("notesave").onclick=async()=>{const v=$("notein").value.trim();if(!v)return;if(v.length>60)return toast(tr("note_too_long"));
+  try{const cur=activeNote(me.uid);
+    if(cur)await update(ref(db,"notes/"+me.uid),{t:v});else await set(ref(db,"notes/"+me.uid),{t:v,at:serverTimestamp()});
+    $("notedlg").close();toast(tr("note_saved"))}catch(e){toast("تعذر الحفظ: "+e.code)}};
+
 /* ---- الإشعارات والتفاعلات والمتابعات ---- */
 let nl,N={},NTAB="notif",PIMG={},rinfo,NGOT=-1;
 const notify=(uid,o)=>set(push(ref(db,"notifs/"+uid)),{...o,from:me.uid,fn:me.displayName||"",at:serverTimestamp(),read:false}).catch(e=>{console.error("notify failed:",e);toast("تعذر إرسال الإشعار: "+e.code);throw e});
@@ -497,21 +546,26 @@ function renderNotifs(){
   const box=$("nlist");box.replaceChildren();
   [["nt1","notif"],["nt2","inter"],["nt3","follow"]].forEach(([id,t])=>$(id).classList.toggle("act",NTAB==t));
   if(NTAB=="follow")return drawFollowTab(box);
-  const IT=["like","comment","reply","mention"];
+  const IT=["like","comment","reply","mention","nlike"];
   const types=NTAB=="inter"?IT:[...IT,"sys","follow","facc"];
   const ks=Object.keys(N).filter(k=>types.includes(N[k].ty)&&nVis(N[k])).sort((a,b)=>(N[b].at||0)-(N[a].at||0));
   $("nclr").hidden=!ks.length;
   if(!ks.length)return box.append(el("div","empty-s",(NTAB=="inter"?"لا توجد تفاعلات بعد":"لا توجد إشعارات بعد")+(NGOT>=0?" (السجلات المستلمة: "+NGOT+")":"")));
-  ks.forEach(k=>box.append(IT.includes(N[k].ty)?interRow(k,N[k]):notifRow(k,N[k])));
+  const row=k=>IT.includes(N[k].ty)?interRow(k,N[k]):notifRow(k,N[k]);
+  const unr=ks.filter(k=>!N[k].read),rdd=ks.filter(k=>N[k].read);
+  if(unr.length){box.append(secTitle("جديد"));unr.forEach(k=>box.append(row(k)))}
+  if(rdd.length){box.append(secTitle("سابقاً"));rdd.forEach(k=>box.append(row(k)))}
 }
 function notifRow(k,n){const r=el("div","crow nit"+(n.read?"":" un")),t=el("div","ct");
   if(n.ty=="sys"){const lg=el("div","nlogo");lg.innerHTML='<svg><use href="#logo"/></svg>';r.append(lg);t.append(el("b",0,"XWatch"),el("span","nt",n.t||""))}
   else{r.append(av(n.from,n.fn));t.append(el("b",0,n.fn||U[n.from]?.name||"مستخدم"),el("span","nt",{follow:"بدأ بمتابعتك",facc:"قبل طلب متابعتك"}[n.ty]||""))}
-  t.append(el("small",0,ago(n.at)));r.append(t);if(!n.read)r.append(el("i","dot"));
+  t.append(el("small",0,ago(n.at)));r.append(t);
+  if(n.ty=="follow"&&n.from&&FR[n.from]&&!FW[n.from]){const fb=el("button","pri nfbtn","متابعة بالمثل");fb.onclick=e=>{e.stopPropagation();sendReq(n.from).catch(x=>toast("تعذر: "+x.code))};r.append(fb)}
+  if(!n.read)r.append(el("i","dot"));
   r.onclick=()=>{if(n.ty!="sys"&&n.from)openProfile(n.from)};return r}
 function interRow(k,n){const r=el("div","crow inter"+(n.read?"":" un")),t=el("div","ct");
   const nm=el("b");nm.append(nmb(n.from,n.fn));
-  const what={like:"أعجب بمنشورك",comment:"علّق على منشورك",reply:"رد على تعليقك",mention:"ذكرك في تعليق"}[n.ty]||"";
+  const what={like:"أعجب بمنشورك",comment:"علّق على منشورك",reply:"رد على تعليقك",mention:"ذكرك في تعليق",nlike:"أعجب بملاحظتك"}[n.ty]||"";
   t.append(nm,el("span","nt",what));if(n.t)t.append(el("p","nq",n.t));t.append(el("small",0,ago(n.at)));
   r.append(av(n.from,n.fn),t);
   if(n.pk){const im=new Image();im.className="nthumb";im.loading="lazy";thumbOf(n.pk,im);r.append(im)}
@@ -520,7 +574,7 @@ function interRow(k,n){const r=el("div","crow inter"+(n.read?"":" un")),t=el("di
 function thumbOf(pk,im){if(PIMG[pk]){im.src=PIMG[pk];return}
   get(ref(db,"posts/"+pk+"/img")).then(s=>{if(s.exists()){PIMG[pk]=s.val();im.src=PIMG[pk]}else im.classList.add("gone")}).catch(()=>im.classList.add("gone"))}
 function secTitle(t){const h=el("h3",0,t);h.style.margin="14px 0 8px";return h}
-function userRow(f,name,username,btns){const u=U[f]||{};const r=el("div","crow"),t=el("div","ct");const nm=el("b");nm.append(nmb(f,name||u.name));t.append(nm,el("small",0,username?"@"+username:(u.username?"@"+u.username:"")));
+function userRow(f,name,username,btns=[]){const u=U[f]||{};const r=el("div","crow"),t=el("div","ct");const nm=el("b");nm.append(nmb(f,name||u.name));t.append(nm,el("small",0,username?"@"+username:(u.username?"@"+u.username:"")));
   r.append(av(f,name||u.name),t);btns.forEach(b=>r.append(b));r.onclick=e=>{if(e.target.closest("button"))return;openProfile(f)};return r}
 function drawFollowTab(box){
   $("nclr").hidden=true;
@@ -714,7 +768,9 @@ const syncG=k=>$(k+"gen").querySelectorAll("[data-g]").forEach(b=>b.classList.to
 ["s","e"].forEach(k=>{$(k+"cty").onclick=()=>pickCty(c=>{PF[k].c=c;setC(k)});$(k+"gen").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{PF[k].g=b.dataset.g;syncG(k)})});
 function openEdit(){const d=U[me.uid]||{};$("ename").value=d.name||me.displayName||"";$("ebio").value=d.bio||"";$("euser").value=d.username||"";$("eage").value=d.age||"";PF.e.c=d.country||null;PF.e.g=d.gender||null;setC("e");syncG("e");$("ephoto").value=$("ecover").value="";$("edlg").showModal()}
 /* الإعداد الأولي */
-const boot=()=>{show("lobby");loadRooms();loadU();loadN();loadF();loadPres()};
+applyLang();
+let mbl;function loadMB(){if(mbl)return;mbl=1;ucl=1;onValue(ref(db,"userChats/"+me.uid),s=>{UC=s.val()||{};const un=Object.values(UC).filter(c=>c&&c.unread&&c.from!==me.uid).length;document.querySelectorAll(".mbadge").forEach(b=>{b.hidden=!un;b.textContent=un>9?"9+":un});if(vw=="msgs")drawList()},e=>console.warn("userChats read failed:",e.code))}
+const boot=()=>{show("lobby");loadRooms();loadU();loadN();loadF();loadPres();loadMB();loadNotes()};
 let SD={};
 async function gate(){let d;try{d=(await get(ref(db,"users/"+me.uid))).val()||{}}catch{return boot()}
   if(d.username&&d.country&&d.age&&d.gender)return boot();

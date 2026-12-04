@@ -422,3 +422,15 @@ table,pre,code{max-width:100%;overflow:auto}
 .nthumb.gone{display:none}
 .nq{margin:0;font-size:13px;color:var(--mut);word-break:break-word}
 .crow.inter .ct{flex:1;min-width:0;display:grid;gap:2px}
+
+/* ---- v11: تصميم الإشعارات والرسائل ---- */
+.crow.un{background:color-mix(in srgb,var(--pri) 10%,transparent)}
+.mtm{color:var(--mut);font-size:12px;flex:none}
+.nfbtn{padding:7px 14px;font-size:13px;flex:none;margin-inline-start:auto}
+
+/* ---- الملاحظات ---- */
+.nstrip{display:flex;gap:14px;overflow-x:auto;padding:8px 2px 14px;scrollbar-width:none}
+.nstrip::-webkit-scrollbar{display:none}
+.ncard{flex:none;width:78px;display:grid;justify-items:center;gap:6px;cursor:pointer;position:relative}
+.ncard .avs{width:60px;height:60px}
+.nbub{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;font-size:11px;max-width:78px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
