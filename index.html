@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#7c3aed">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>XWatch — شاهد معاً</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%237c3aed'/%3E%3Cpath d='M24 19l22 13-22 13z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="dark"}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>
+<symbol id="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M24 18l23 14-23 14z" fill="#fff"/><path d="M11 12a24 24 0 0 1 12-5" stroke="#fff8" stroke-width="3" stroke-linecap="round" fill="none"/></symbol></svg>
+
+<div id="splash"><svg><use href="#logo"/></svg><h1>XWatch</h1><p>شاهد معاً.. بتزامن كامل</p><div class="bar"><i></i></div></div>
+
+<section id="login" hidden class="auth"><div class="orbs"><i></i><i></i><i></i></div><div class="card">
+  <div class="alogo"><svg><use href="#logo"/></svg></div><h2>أهلاً بعودتك</h2><p class="mut">سجّل دخولك لتنضم إلى الغرف المباشرة</p>
+  <label class="fld"><span data-i="mail"></span><input id="lem" type="email" placeholder="البريد الإلكتروني" dir="ltr" autocomplete="email" autocapitalize="off" spellcheck="false"></label>
+  <label class="fld"><span data-i="lock"></span><input id="lpw" type="password" placeholder="كلمة المرور" dir="ltr" autocomplete="current-password"><button type="button" class="eye" data-eye="lpw" data-i="eye" aria-label="إظهار"></button></label>
+  <div class="err" id="lerr"></div>
+  <button class="pri big2" id="lbtn">تسجيل الدخول</button>
+  <p class="legal">بتسجيل دخولك فأنت توافق على <button class="lnk" data-legal="terms">شروط الاستخدام</button> و<button class="lnk" data-legal="privacy">سياسة الخصوصية</button></p>
+  <p class="mut">ليس لديك حساب؟ <button class="lnk" data-go="register">أنشئ حساباً</button></p>
+</div></section>
+
+<section id="register" hidden class="auth"><div class="orbs"><i></i><i></i><i></i></div><div class="card">
+  <div class="alogo"><svg><use href="#logo"/></svg></div><h2>إنشاء حساب جديد</h2><p class="mut">انضم إلى مجتمع XWatch خلال دقيقة</p>
+  <label class="fld"><span data-i="user"></span><input id="rnm" placeholder="الاسم" maxlength="30" autocomplete="name"></label>
+  <label class="fld"><span data-i="mail"></span><input id="rem" type="email" placeholder="البريد الإلكتروني" dir="ltr" autocomplete="email" autocapitalize="off" spellcheck="false"></label>
+  <label class="fld"><span data-i="lock"></span><input id="rpw" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" dir="ltr" autocomplete="new-password"><button type="button" class="eye" data-eye="rpw" data-i="eye" aria-label="إظهار"></button></label>
+  <div class="meter"><i id="pwm"></i></div>
+  <label class="fld"><span data-i="lock"></span><input id="rpw2" type="password" placeholder="تأكيد كلمة المرور" dir="ltr" autocomplete="new-password"></label>
+  <div class="agree"><input type="checkbox" id="ragree" class="sw"><span>أوافق على <button class="lnk" data-legal="terms">شروط الاستخدام</button> و<button class="lnk" data-legal="privacy">سياسة الخصوصية</button></span></div>
+  <div class="err" id="rerr"></div>
+  <button class="pri big2" id="rbtn">إنشاء الحساب</button>
+  <p class="mut">لديك حساب؟ <button class="lnk" data-go="login">سجّل دخولك</button></p>
+</div></section>
+
+<section id="setup" hidden class="auth"><div class="orbs"><i></i><i></i><i></i></div><div class="card setup">
+  <div class="alogo"><svg><use href="#logo"/></svg></div><h2>أكمل ملفك الشخصي</h2><p class="mut">خطوة أخيرة قبل أن تبدأ</p>
+  <div class="fgrp"><label class="lb">اسم المستخدم</label><label class="fld"><span>@</span><input id="suser" dir="ltr" maxlength="12" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="hint" id="shint">5 إلى 12 حرفاً: إنجليزية صغيرة وأرقام و _</div></div>
+  <div class="fgrp"><label class="lb">الدولة</label><button type="button" class="pick" id="scty"><span id="sctyv">اختر دولتك</span><span data-i="chev"></span></button></div>
+  <div class="fgrp"><label class="lb">العمر</label><label class="fld"><input id="sage" type="number" min="13" max="99" inputmode="numeric" placeholder="عمرك (13 فأكثر)"></label></div>
+  <div class="fgrp"><label class="lb">الجنس</label><div class="gsel" id="sgen"><button type="button" data-g="m" class="gm">♂ ذكر</button><button type="button" data-g="f" class="gf">♀ أنثى</button></div></div>
+  <div class="err" id="serr"></div>
+  <button class="pri big2" id="sgo">حفظ ومتابعة</button><button class="lnk" id="sout2">تسجيل الخروج</button>
+</div></section>
+
+<section id="terms" hidden class="lg-pg"><header><div class="row"><button class="ib" id="tback" data-i="back"></button><b>شروط الاستخدام</b></div></header><div class="wrap doc">
+<p class="mut">آخر تحديث: ديسمبر 2026</p>
+<h3>1. القبول بالشروط</h3><p>باستخدامك منصة XWatch (المسماة أيضاً Xcinema) فإنك تقرّ بأنك قرأت هذه الشروط وفهمتها ووافقت عليها. إذا لم توافق فلا تستخدم المنصة.</p>
+<h3>2. الأهلية</h3><p>يجب ألا يقل عمرك عن 13 سنة. بإنشائك حساباً تؤكد صحة العمر والجنس والدولة التي أدخلتها، ويحق للإدارة تعديل أو إيقاف أي حساب يقدّم بيانات مضللة.</p>
+<h3>3. الحساب والأمان</h3><ul><li>أنت مسؤول عن سرية بريدك وكلمة مرورك وعن كل نشاط يتم من حسابك.</li><li>لا يجوز مشاركة الحساب أو بيعه أو انتحال شخصية الآخرين أو استخدام اسم يوحي بأنك من الإدارة.</li><li>اسم المستخدم (اليوزر) فريد، ويحق للإدارة تغييره أو سحبه عند المخالفة، والأسماء القصيرة (أقل من 5 أحرف) تُمنح من الإدارة فقط.</li></ul>
+<h3>4. قواعد السلوك</h3><p>يُمنع منعاً باتاً:</p><ul><li>الإساءة والتحرش والتنمر والتهديد وخطاب الكراهية والتمييز.</li><li>نشر محتوى جنسي أو عنيف أو مخالف للقانون أو للآداب العامة.</li><li>الرسائل المزعجة (سبام) والإعلانات والاحتيال والروابط الضارة.</li><li>نشر معلومات خاصة بالآخرين دون إذنهم.</li><li>أي محاولة لاختراق المنصة أو تعطيلها أو استغلال ثغراتها.</li></ul>
+<h3>5. الغرف والمحتوى</h3><p>مالك الغرفة مسؤول عن غرفته وعن المحتوى الذي يعرضه فيها، وله أن يعيّن مشرفين وأن يكتم الأعضاء أو يطردهم أو يمسح سجل الدردشة. تُعرض مقاطع الفيديو عبر مشغّل يوتيوب المضمّن، ويخضع ذلك لشروط يوتيوب، ولا نملك المحتوى المعروض ولا نستضيفه.</p>
+<h3>6. الإشراف والعقوبات</h3><p>يحق للإدارة، دون إشعار مسبق، حذف أي غرفة أو منشور أو رسالة، وتقييد أي حساب أو حظره مؤقتاً أو دائماً. الحساب المحظور يظهر للآخرين باسم «مستخدم Xcinema» وبصورة رمادية، وتُخفى منشوراته وتفاعلاته عنهم.</p>
+<h3>7. الملكية الفكرية</h3><p>تصميم المنصة وشعارها وبرمجتها مملوكة لمطوّرها. تحتفظ بحقوق ما تنشره، وتمنحنا ترخيصاً محدوداً لعرضه داخل المنصة. لا تنشر ما لا تملك حقوقه.</p>
+<h3>8. إخلاء المسؤولية</h3><p>تُقدَّم المنصة «كما هي» دون ضمانات بعدم الانقطاع أو الخلو من الأخطاء، ولا نتحمل مسؤولية المحتوى الذي ينشره المستخدمون ولا أي ضرر ناتج عن استخدامك للمنصة بالقدر الذي يسمح به القانون.</p>
+<h3>9. التعديلات</h3><p>قد نحدّث هذه الشروط من وقت لآخر، واستمرارك في الاستخدام بعد التحديث يعني موافقتك عليها.</p>
+<h3>10. التواصل</h3><p>للاستفسار أو الإبلاغ أو الدعم: تيليجرام @X_Cyper أو من صفحة «الدعم الفني» داخل التطبيق.</p>
+<div class="row doc-act"><button class="pri" id="tagree" hidden>أوافق على الشروط</button><button id="tback2">رجوع</button></div>
+</div></section>
+
+<section id="privacy" hidden class="lg-pg"><header><div class="row"><button class="ib" id="pback" data-i="back"></button><b>سياسة الخصوصية</b></div></header><div class="wrap doc">
+<p class="mut">آخر تحديث: ديسمبر 2026</p>
+<h3>1. البيانات التي نجمعها</h3><ul><li>بيانات الحساب: الاسم والبريد الإلكتروني وكلمة المرور (تُدار عبر Firebase Authentication ولا نطّلع عليها).</li><li>بيانات الملف الشخصي: اسم المستخدم والصورة والنبذة والدولة والعمر والجنس وصورة الغلاف.</li><li>المحتوى: المنشورات والتعليقات والرسائل الخاصة ورسائل الغرف والرسائل الصوتية والصور والملفات.</li><li>بيانات الاستخدام: الغرف التي دخلتها وسجل المشاهدة والمفضلة وحالة «متصل الآن».</li></ul>
+<h3>2. كيف نستخدمها</h3><p>نستخدمها لتشغيل المنصة: عرض ملفك للآخرين، وتمكين الدردشة والغرف والمتابعة، وحماية المجتمع ومعالجة البلاغات، وتحسين الخدمة. لا نبيع بياناتك ولا نستخدمها للإعلانات.</p>
+<h3>3. ما يراه الآخرون</h3><p>يظهر للمستخدمين: اسمك واسم المستخدم وصورتك والنبذة والدولة والعمر والجنس والمنشورات التي تنشرها. يمكنك إخفاء حالة «متصل الآن» من الإعدادات، وحظر أي مستخدم لمنع تواصله معك. بريدك الإلكتروني لا يظهر للمستخدمين.</p>
+<h3>4. الرسائل الخاصة</h3><p>الرسائل الخاصة بين طرفين فقط، لكن للإدارة الاطلاع على نص الرسالة التي يُبلَّغ عنها عند مراجعة البلاغ. «الصورة المؤقتة» تُحذف بعد مشاهدتها.</p>
+<h3>5. الخدمات الخارجية</h3><p>نعتمد على خدمات Google Firebase لتخزين البيانات والمصادقة، وعلى مشغّل يوتيوب لعرض الفيديو، وعلى شبكة الخطوط والرموز. لهذه الجهات سياسات خصوصية خاصة بها.</p>
+<h3>6. الاحتفاظ والحذف</h3><p>نحتفظ ببياناتك طالما حسابك نشط. لطلب حذف حسابك أو بياناتك تواصل مع الدعم الفني من داخل التطبيق وسنعالج الطلب في أقرب وقت.</p>
+<h3>7. حماية البيانات</h3><p>نطبّق قواعد وصول صارمة في قاعدة البيانات بحيث لا يقرأ المستخدم إلا ما يحق له، لكن لا يوجد نظام آمن بنسبة 100%، لذا اختر كلمة مرور قوية ولا تشاركها.</p>
+<h3>8. الأطفال</h3><p>المنصة غير موجّهة لمن هم دون 13 سنة، وإذا علمنا بوجود حساب لطفل دون هذا العمر فسنحذفه.</p>
+<h3>9. حقوقك</h3><p>يمكنك تعديل بياناتك من «تعديل الملف الشخصي»، وطلب نسخة منها أو حذفها عبر الدعم الفني.</p>
+<h3>10. التعديلات والتواصل</h3><p>قد نحدّث هذه السياسة وسيظهر تاريخ آخر تحديث أعلاها. للتواصل: تيليجرام @X_Cyper.</p>
+<div class="row doc-act"><button class="pri" id="pagree" hidden>أوافق على السياسة</button><button id="pback2">رجوع</button></div>
+</div></section>
+
+<aside id="side" hidden><div class="brand"><svg class="lg"><use href="#logo"/></svg>XWatch</div>
+<button data-go="lobby"><span data-i="home"></span>الرئيسية</button><button data-go="moments"><span data-i="image"></span>المنشورات</button><button data-go="msgs"><span data-i="chat"></span>الرسائل</button><button data-go="notifs"><span data-i="bell"></span>الإشعارات<i class="nbadge" id="nb3" hidden></i></button><hr><button data-go="lib"><span data-i="film"></span>المكتبة</button><button data-go="favs"><span data-i="star"></span>المفضلة</button><button data-go="hist"><span data-i="eye"></span>سجل المشاهدة</button><hr><button data-go="profile"><span data-i="user"></span>حسابي</button><button data-go="settings"><span data-i="gear"></span>الإعدادات</button></aside>
+<header id="top" hidden>
+  <div class="brand m"><svg class="lg"><use href="#logo"/></svg>XWatch</div>
+  <div class="search tb"><span data-i="search"></span><input id="gq" placeholder="ابحث عن غرفة (اسم أو ID) أو شخص…"></div>
+  <div class="row"><button class="ib" id="adminb" hidden data-i="shield" aria-label="الإدارة"></button><button class="ib" id="bell" data-i="bell" aria-label="الإشعارات"><i class="nbadge" id="nb" hidden></i></button>
+  <div class="acc"><button class="ib av0" id="accb" aria-label="الحساب"></button><div class="menu" id="accm" hidden>
+   <button data-go="profile"><span data-i="user"></span>حسابي</button><button data-go="settings"><span data-i="gear"></span>الإعدادات</button><button id="theme"></button><button data-go="dev"><span data-i="info"></span>المطوّر</button><button id="out" class="danger"><span data-i="logout"></span>خروج</button></div></div></div>
+</header>
+
+<section id="lobby" hidden><div class="wrap">
+  <h2>الغرف المباشرة</h2><p class="mut" style="margin:4px 0 14px">انضم إلى غرفة أو أنشئ غرفتك الخاصة</p>
+  <div class="search"><span data-i="search"></span><input id="q" placeholder="ابحث عن غرفة بالاسم أو الـID…"></div>
+  <div class="chips" id="qf" style="margin:12px 0"></div><div id="qu"></div><div class="grid" id="rooms"></div>
+</div></section>
+
+<section id="moments" hidden><div class="wrap"><h2>المنشورات</h2><p class="mut" style="margin:4px 0 14px">شارك لحظاتك مع المجتمع</p><div class="feed" id="feed"></div></div></section>
+<section id="profile" hidden><div class="pbw" id="pbody"></div><div style="height:100px"></div></section>
+<section id="msgs" hidden><div class="wrap"><h2>الرسائل</h2><p class="mut" style="margin:4px 0 14px">محادثاتك مع من تتابعهم ومن يتابعونك</p><div id="clist"></div></div></section>
+<section id="chat" hidden>
+ <header><div class="row"><button class="ib" id="cback" data-i="back"></button><div id="cav"></div><b id="cname" style="cursor:pointer"></b></div><button class="ib" id="cmore" data-i="more"></button></header>
+ <div id="mlist"></div><div id="rbar" hidden></div>
+ <div class="comp" id="comp"><button class="ib" id="att" data-i="clip"></button><input id="mt" placeholder="اكتب رسالة…"><button class="ib pri" id="sb"></button></div>
+ <div class="comp" id="rec" hidden><i class="dot rd"></i><b id="rtm">0:00</b><span style="flex:1"></span><button id="rcx" class="danger">إلغاء</button><button id="rok" class="pri">إرسال</button></div>
+</section>
+<section id="notifs" hidden><div class="wrap"><div class="row" style="justify-content:space-between;align-items:center"><h2>الإشعارات</h2><button id="nclr" hidden>مسح الكل</button></div><p class="mut" style="margin:4px 0 14px">تنبيهات التطبيق والتفاعلات على منشوراتك</p><div class="tabs" id="ntabs"><button id="nt1" class="act">الإشعارات</button><button id="nt2">التفاعلات</button><button id="nt3">المتابعات</button></div><div id="nlist"></div></div></section>
+<section id="favs" hidden><div class="wrap"><h2>المفضلة</h2><p class="mut" style="margin:4px 0 14px">الغرف والمنشورات التي حفظتها</p><div class="tabs"><button id="ft1" class="act">الغرف</button><button id="ft2">المنشورات</button></div><div id="fbody"></div></div></section>
+<section id="hist" hidden><div class="wrap"><div class="row" style="justify-content:space-between;align-items:center"><h2>سجل المشاهدة</h2><button id="hclr" hidden>مسح السجل</button></div><p class="mut" style="margin:4px 0 14px">آخر ما شاهدته في الغرف</p><div id="hbody"></div></div></section>
+<section id="blocked" hidden><div class="wrap"><h2>المحظورون</h2><p class="mut" style="margin:4px 0 14px">لن ترى منشوراتهم ورسائلهم ولن يستطيعوا مراسلتك</p><div id="bbody"></div></div></section>
+<section id="admin" hidden><div class="wrap"><h2>لوحة الإدارة</h2><div class="tabs2" id="atabs"></div><div id="abody"></div></div></section>
+<section id="banned" hidden class="auth"><div class="card"><div class="big off" data-i="shield"></div><h2>حسابك محظور</h2><p id="bdet" class="mut"></p><p>يرجى التواصل مع الإدارة لرفع الحظر واستيفاء العقوبة.</p><button class="pri" id="bsup">تواصل مع الإدارة</button><button id="bout">تسجيل الخروج</button></div></section>
+<section id="sup" hidden><header><div class="row"><button class="ib" id="sback" data-i="back"></button><b id="sname"></b></div></header><div id="smlist"></div><div class="comp"><input id="st" placeholder="اكتب رسالتك…"><button class="ib pri" id="ssend" data-i="send"></button></div></section>
+<section id="lib" hidden><div class="wrap"><h2>المكتبة</h2><p class="mut" style="margin:4px 0 14px">حمّل الفيديوهات لمشاهدتها بدون إنترنت</p><video id="libv" controls playsinline hidden></video><div id="libbody"></div></div></section>
+<section id="dev" hidden><div class="wrap"><div class="card dev">
+  <div class="av">X</div><h2>أكس</h2><p class="mut">مطوّر ومالك منصة XWatch</p>
+  <a class="btn pri" href="https://t.me/X_Cyper" target="_blank" rel="noopener"><span data-i="send"></span>تواصل: @X_Cyper</a>
+  <a class="btn" href="https://t.me/T7T14" target="_blank" rel="noopener"><span data-i="send"></span>القناة: @T7T14</a>
+  <button class="pri" id="inst" hidden>تثبيت التطبيق على جهازك</button><button id="dsup"><span data-i="chat"></span>الدعم الفني</button><p class="mut">الإصدار 1.2<br>الملصقات المتحركة: Google Noto Emoji (CC BY 4.0)</p>
+</div></div></section>
+
+<section id="settings" hidden><div class="wrap set"><h2>الإعدادات</h2>
+ <div class="card"><h3>الحساب</h3><div class="srow"><div><b id="sn2"></b><div class="mut" id="sml" dir="ltr"></div></div><button id="sedit">تعديل الملف</button></div><div class="srow"><span>تسجيل الخروج من هذا الجهاز</span><button id="sout" class="danger">خروج</button></div></div>
+ <div class="card"><h3>الخصوصية</h3><div class="srow"><span>إظهار حالة «متصل الآن»</span><input type="checkbox" class="sw" id="sonl"></div><div class="srow"><span>المستخدمون المحظورون</span><button data-go="blocked">عرض</button></div></div>
+ <div class="card"><h3>المعلومات القانونية</h3><div class="srow"><span>شروط الاستخدام</span><button data-legal="terms">عرض</button></div><div class="srow"><span>سياسة الخصوصية</span><button data-legal="privacy">عرض</button></div></div>
+ <div class="card"><h3>المظهر</h3><div class="srow"><span>الوضع</span><div class="seg" id="smode"><button data-v="auto">تلقائي</button><button data-v="light">فاتح</button><button data-v="dark">داكن</button></div></div><div class="srow"><span>حجم الخط</span><div class="seg" id="ssz"><button data-v="s">صغير</button><button data-v="m">عادي</button><button data-v="l">كبير</button></div></div></div>
+</div></section>
+<section id="offline" hidden class="auth"><div class="card">
+  <div class="big off" data-i="wifioff"></div><h2>لا يوجد اتصال بالإنترنت</h2><p class="mut">تحقق من اتصالك ثم أعد المحاولة. يمكنك مشاهدة الفيديوهات المحفوظة أدناه.</p><div id="offlist" style="text-align:start"></div><video id="offv" controls playsinline hidden></video>
+  <button class="pri" onclick="location.reload()">إعادة المحاولة</button>
+</div></section>
+
+<section id="room" hidden>
+<header class="rh"><button class="ib" id="back" data-i="chev" aria-label="تصغير"></button><div class="rav" id="rav"></div><div class="rin"><b id="rt"></b><small><span id="rcode" style="cursor:pointer"></span><span id="cnt"></span></small></div>
+ <div class="row"><button class="ib" id="rshare" data-i="link" aria-label="مشاركة الغرفة"></button><button class="ib" id="rfav" data-i="star" aria-label="مفضلة"></button><button class="ib" id="rrep" data-i="flag" aria-label="إبلاغ"></button><button class="ib" id="rmore" hidden data-i="more" aria-label="خيارات المالك"></button><button class="ib dng" id="rx" data-i="x" aria-label="مغادرة"></button></div></header>
+<div id="roomv">
+ <div class="rl">
+  <div class="screen"><div id="yt"></div><div class="shield"></div><div class="tap" id="tap" hidden>اضغط هنا لبدء المشاهدة</div><button class="fsb" id="fsb" data-i="expand" aria-label="ملء الشاشة"></button><button class="fsx" id="fsx" hidden data-i="x" aria-label="خروج"></button><button class="fsr" id="fsr" hidden data-i="rotate" aria-label="تدوير"></button><div class="empty" id="emp"><div class="emi"><span data-i="film"></span><span>لا يوجد فيديو بعد</span><button class="grn" id="sugg">اقتراح فيديو</button></div></div></div>
+  <div class="ctrl card" id="owner" hidden><div id="ostats"></div>
+   <div class="row"><input id="vurl" placeholder="رابط يوتيوب" dir="ltr" style="flex:1;min-width:160px"><button class="pri" id="vgo">تشغيل</button></div>
+   <div class="row"><button id="pp"><span data-i="play"></span><span data-i="pause"></span>تشغيل/إيقاف</button><button id="b10"><span data-i="rew"></span>10ث</button><button id="f10">10ث<span data-i="fwd"></span></button><span data-i="vol"></span><input type="range" id="vol" min="0" max="100" value="80" style="flex:1;min-width:100px"></div>
+   <input type="range" id="seek" min="0" max="100" value="0" step="1"></div>
+  <div class="seats" id="stage"></div>
+ </div>
+ <div class="rr">
+  <div class="tabs"><button id="t1" class="act">الدردشة</button><button id="t2">الطلبات <span id="rc"></span></button><button id="t3">الأعضاء</button></div>
+  <div id="chatp" style="display:flex;flex-direction:column;flex:1;min-height:0"><div class="list" id="rchat"></div></div>
+  <div id="memp" style="flex:1;min-height:0;display:none;flex-direction:column"><div class="mqs" id="mqs" hidden></div><div class="list" id="meml"></div></div>
+  <div id="reqp" style="flex:1;min-height:0;display:none;flex-direction:column"><div class="list" id="reqs"></div><div style="display:grid;gap:6px;margin-top:8px"><input id="rtn" placeholder="اسم الفيديو"><input id="rtu" placeholder="رابط يوتيوب" dir="ltr"><button class="pri" id="rts">طلب فيديو</button></div></div>
+  <div class="rbar"><button class="ib" id="stk" data-i="smile" aria-label="ملصقات"></button><input id="cm" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" inputmode="text" dir="auto"><button class="ib pri" id="cs" data-i="send" aria-label="إرسال"></button></div>
+ </div>
+</div><input type="file" id="rimgf" accept="image/*" hidden>
+</section>
+
+
+
+<button class="pri fab" id="fab" hidden aria-label="إنشاء غرفة" data-i="plus"></button>
+<nav id="nav" hidden>
+  <button data-go="lobby"><span data-i="home"></span>الرئيسية</button>
+  <button data-go="moments"><span data-i="image"></span>المنشورات</button>
+  <button data-go="msgs"><span data-i="chat"></span>الرسائل</button>
+  <button data-go="notifs"><span data-i="bell"></span>الإشعارات<i class="nbadge" id="nb2" hidden></i></button>
+  <button data-go="profile"><span data-i="user"></span>حسابي</button>
+</nav>
+
+<div id="fl" hidden><i class="wv"></i><i class="wv w2"></i><i class="wv w3"></i><div class="fli" id="fli"></div><button class="ib flx" id="flx" data-i="x" aria-label="مغادرة الغرفة"></button></div>
+<div id="fx"></div>
+<dialog id="rndlg"><div class="dg"><h3>تغيير اسم الغرفة</h3><input id="rnin" maxlength="40" placeholder="اسم الغرفة" autocomplete="off"><div class="err" id="rner"></div><div class="row"><button class="pri" id="rnok" style="flex:1">حفظ</button><button id="rnno">إلغاء</button></div></div></dialog>
+<dialog id="cusdlg"><div class="dg"><h3>غرفة مخصصة</h3><p class="mut">تظهر علامة قفل فوق صورة الغرفة في القائمة.</p>
+  <label class="srow2"><span>تحويل الغرفة إلى مخصصة</span><input type="checkbox" class="sw" id="cuson"></label>
+  <label class="srow2" id="cushw" hidden><span>إخفاء الغرفة عن المستخدمين<small class="mut">لا تظهر في القائمة، ويدخلها من يملك الـID فقط</small></span><input type="checkbox" class="sw" id="cushid"></label>
+  <div class="row"><button class="pri" id="cusok" style="flex:1">حفظ</button><button id="cusno">إلغاء</button></div></div></dialog>
+<dialog id="lvdlg" class="lv"><div class="dg"><div class="lvi" data-i="logout"></div><h3>مغادرة الغرفة؟</h3><p class="mut">سيتوقف الصوت والفيديو وستخرج من الغرفة نهائياً.</p><div class="row"><button class="danger" id="lvok" style="flex:1">تأكيد المغادرة</button><button id="lvno" style="flex:1">البقاء</button></div></div></dialog>
+<dialog id="iddlg"><div class="dg"><h3>تخصيص ID الغرفة</h3><p class="mut">من 4 إلى 6 أحرف أو أرقام إنجليزية. للإدارة فقط.</p><input id="idin" maxlength="6" dir="ltr" placeholder="مثال: XW77" autocomplete="off" autocapitalize="off"><div class="err" id="ider"></div><div class="row"><button class="pri" id="idok" style="flex:1">حفظ</button><button id="idno">إلغاء</button></div></div></dialog>
+<dialog id="rpdlg"><div class="dg"><h3>الإبلاغ عن الغرفة</h3><p class="mut" id="rpname"></p>
+  <div class="chips" id="rptypes"></div>
+  <textarea id="rptxt" rows="3" maxlength="500" placeholder="تفاصيل إضافية (اختياري)"></textarea>
+  <label class="mut">صورة توضيحية (اختياري)</label><input id="rpimg" type="file" accept="image/*">
+  <div class="err" id="rperr"></div>
+  <div class="row"><button class="danger" id="rpgo" style="flex:1">إرسال البلاغ</button><button onclick="this.closest('dialog').close()">إلغاء</button></div></div></dialog>
+<dialog id="stkd"><div class="dg"><h3 id="stkt">ملصقات متحركة</h3><div class="sg" id="sg"></div><button onclick="this.closest('dialog').close()">إغلاق</button></div></dialog>
+<dialog id="edlg"><div class="dg"><h3>تعديل الملف الشخصي</h3>
+  <input id="ename" placeholder="الاسم" maxlength="30"><input id="ebio" placeholder="النبذة (اختياري)" maxlength="150">
+  <label class="fld"><span>@</span><input id="euser" dir="ltr" maxlength="12" placeholder="اسم المستخدم" autocomplete="off" autocapitalize="off"></label>
+  <button type="button" class="pick" id="ecty"><span id="ectyv">اختر دولتك</span><span data-i="chev"></span></button>
+  <input id="eage" type="number" min="13" max="99" inputmode="numeric" placeholder="العمر">
+  <div class="gsel" id="egen"><button type="button" data-g="m" class="gm">♂ ذكر</button><button type="button" data-g="f" class="gf">♀ أنثى</button></div>
+  <label class="mut">الصورة الشخصية</label><input id="ephoto" type="file" accept="image/*">
+  <label class="mut">صورة الخلفية (تُقصّ تلقائياً 3:1)</label><input id="ecover" type="file" accept="image/*">
+  <div class="row"><button class="pri" id="esave" style="flex:1">حفظ</button><button onclick="this.closest('dialog').close()">إلغاء</button></div></div></dialog>
+<dialog id="ctydlg"><div class="dg"><h3>اختر دولتك</h3><div class="fld"><span data-i="search"></span><input id="ctyq" placeholder="ابحث عن دولة…" autocomplete="off"></div><div class="ctyl" id="ctyl"></div><button onclick="this.closest('dialog').close()">إغلاق</button></div></dialog>
+<dialog id="audlg"><div class="dg"><h3>تعديل يوزر المستخدم</h3><p class="mut">بدون قيود الطول (حتى 20 حرفاً: أحرف وأرقام و _ و -). اتركه فارغاً لحذف اليوزر.</p><input id="auin" dir="ltr" maxlength="20" autocomplete="off"><div class="err" id="auer"></div><div class="row"><button class="pri" id="auok" style="flex:1">حفظ</button><button onclick="this.closest('dialog').close()">إلغاء</button></div></div></dialog>
+
+<dialog id="cmdlg" class="cmdlg"><div class="cmw"><header class="cmh"><button class="ib" id="cmx" data-i="x" aria-label="إغلاق"></button><b id="cmtitle">التعليقات</b><span style="width:40px"></span></header><div class="cmlist" id="cmlist"></div><div id="cmbar" hidden><span id="cmbarT"></span><button class="ib" id="cmbarX" data-i="x" aria-label="إلغاء"></button></div><div class="cmf"><input id="cmin" placeholder="اكتب تعليقاً…" maxlength="200" autocomplete="off" enterkeyhint="send"><button class="ib pri" id="cmsend" data-i="send" aria-label="إرسال"></button></div></div></dialog>
+<dialog id="pdlg"><div class="dg"><h3>لحظة جديدة</h3>
+  <input id="pfile" type="file" accept="image/*"><input id="pcap" placeholder="اكتب وصفاً…" maxlength="300">
+  <div class="row"><button class="pri" id="ppub" style="flex:1">نشر</button><button onclick="this.closest('dialog').close()">إلغاء</button></div></div></dialog>
+<dialog id="adlg"><div class="dg"><h3>إرسال</h3>
+  <button id="a1"><span data-i="image"></span>صورة</button><button id="a2"><span data-i="eye"></span>صورة مؤقتة (تُحذف بعد المشاهدة)</button><button id="a3"><span data-i="file"></span>ملف (حتى 2MB)</button>
+  <input id="fimg" type="file" accept="image/*" hidden><input id="fonce" type="file" accept="image/*" hidden><input id="ffile" type="file" hidden></div></dialog>
+<dialog id="mdlg"><div class="dg" id="mbtns"></div></dialog>
+<dialog id="rdlg"><div class="dg"><h3>إبلاغ</h3><p class="mut">اختر سبب البلاغ وسيصل للإدارة</p><div class="dg" id="rwhy"></div><button onclick="this.closest('dialog').close()">إلغاء</button></div></dialog>
+<dialog id="vdlg" class="vd"><button class="ib" style="position:absolute;top:14px;inset-inline-start:14px" onclick="this.closest('dialog').close()" data-i="x"></button><img id="vimg"></dialog>
+<dialog id="bdlg"><div class="dg"><h3 id="btitle"></h3>
+  <div class="row"><input id="bnum" type="number" min="1" value="1" style="width:90px"><select id="bunit"><option value="m">دقائق</option><option value="h">ساعات</option><option value="d" selected>أيام</option><option value="y">سنوات</option><option value="p">دائم</option></select></div>
+  <input id="brs" placeholder="سبب الحظر"><div class="row"><button class="danger" id="bgo" style="flex:1">تأكيد الحظر</button><button onclick="this.closest('dialog').close()">إلغاء</button></div></div></dialog>
+<dialog id="pwdlg"><div class="dg"><h3>غرفة خاصة</h3><p class="mut" id="pwn"></p><input id="pwi" type="password" placeholder="كلمة سر الغرفة" autocomplete="off"><div class="err" id="pwe"></div><div class="row"><button class="pri" id="pwgo" style="flex:1">دخول</button><button onclick="this.closest('dialog').close()">إلغاء</button></div></div></dialog>
+<dialog id="dlg"><div class="dg">
+  <h3>إنشاء غرفة جديدة</h3><p class="mut">اختر اسماً مميزاً لغرفة المشاهدة</p>
+  <input id="rname" placeholder="اسم الغرفة" maxlength="40"><label class="mut">صورة الغرفة (اختياري)</label><input id="rimgn" type="file" accept="image/*"><input id="rpwn" type="password" placeholder="كلمة سر (اختياري) لغرفة خاصة" autocomplete="new-password">
+  <div class="row"><button class="pri" id="mk" style="flex:1">إنشاء</button><button id="dcancel">إلغاء</button></div>
+</div></dialog>
+
+<script src="offline.js"></script>
+<script>
+const off=()=>{document.getElementById("splash")?.remove();document.querySelectorAll("body>section,#top,#nav,#fab").forEach(e=>e.hidden=1);document.getElementById("offline").hidden=0;window.XW&&XW.render(document.getElementById("offlist"),false,document.getElementById("offv"))};
+if(!navigator.onLine)off();addEventListener("offline",off);addEventListener("online",()=>location.reload());
+</script>
+<script type="module" src="app.js"></script>
+<script>setTimeout(()=>{const p=document.querySelector("#splash p");if(p&&!window.__xw)p.textContent="تعذّر التحميل — تحقق من الإنترنت ثم أعد المحاولة"},10000)</script>
+</body>
+</html>
