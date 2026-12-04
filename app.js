@@ -489,8 +489,9 @@ function loadN(){if(nl)return;nl=1;onValue(query(ref(db,"notifs/"+me.uid),limitT
 const nVis=n=>!!n&&!BL[n.from]&&!isB(n.from);
 function drawN(){
   const un=Object.values(N).filter(n=>!n.read&&nVis(n)).length;
-  [$("nb"),$("nb2"),$("nb3")].forEach(b=>{b.hidden=!un;b.textContent=un>9?"9+":un});
-  if(!$("notifs").hidden){try{renderNotifs()}catch(e){console.error("notifs render:",e);$("nlist").replaceChildren(el("div","empty-s","تعذر عرض الإشعارات: "+(e.message||e)))}}
+  [$("nb"),$("nb2"),$("nb3")].filter(Boolean).forEach(b=>{b.hidden=!un;b.textContent=un>9?"9+":un});
+  const pg=$("notifs");if(!pg||pg.hidden)return;
+  try{renderNotifs()}catch(e){console.error("notifs render:",e);if($("nlist"))$("nlist").replaceChildren(el("div","empty-s","تعذر عرض الإشعارات: "+(e.message||e)))}
 }
 function renderNotifs(){
   const box=$("nlist");box.replaceChildren();
