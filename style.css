@@ -434,3 +434,11 @@ table,pre,code{max-width:100%;overflow:auto}
 .ncard{flex:none;width:78px;display:grid;justify-items:center;gap:6px;cursor:pointer;position:relative}
 .ncard .avs{width:60px;height:60px}
 .nbub{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;font-size:11px;max-width:78px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+
+/* ---- شريط الإشعار الفوري ---- */
+.banner{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;z-index:300;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px #0005;cursor:pointer;animation:bdrop .3s ease}
+.banner .avs{width:42px;height:42px;flex:none}
+.bbody{display:grid;min-width:0;flex:1}
+.bbody b{font-size:14px}
+.bbody span{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes bdrop{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}
