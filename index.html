@@ -212,6 +212,8 @@
   <div class="row"><button class="pri" id="mk" style="flex:1">إنشاء</button><button id="dcancel">إلغاء</button></div>
 </div></dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/eruda@3.0.1/eruda.js"></script>
+<script>try{eruda.init()}catch(e){alert("eruda: "+e)}</script>
 <script src="offline.js"></script>
 <script>
 const off=()=>{document.getElementById("splash")?.remove();document.querySelectorAll("body>section,#top,#nav,#fab").forEach(e=>e.hidden=1);document.getElementById("offline").hidden=0;window.XW&&XW.render(document.getElementById("offlist"),false,document.getElementById("offv"))};
