@@ -31,8 +31,8 @@ const toast=t=>{const d=el("div","toast",t);document.body.append(d);setTimeout((
 const setTheme=t=>{document.documentElement.dataset.theme=localStorage.theme=t;$("theme").innerHTML=svg(t=="dark"?"sun":"moon")};
 setTheme(document.documentElement.dataset.theme);
 $("theme").onclick=()=>setTheme(document.documentElement.dataset.theme=="dark"?"light":"dark");
-const views=["login","register","lobby","room","dev","moments","profile","msgs","chat","admin","banned","sup","lib","notifs","favs","hist","blocked","settings","setup","terms","privacy"];
-const show=s=>{if(!$("offline").hidden)return;vw=s;views.forEach(v=>$(v).hidden=v!==s&&!(v=="room"&&inRoom));$("room").classList.toggle("bgr",!!inRoom&&s!="room");fl.hidden=!(inRoom&&s!="room");if(!fl.hidden)flPlace();const m=["lobby","dev","moments","profile","msgs","admin","lib","notifs","favs","hist","blocked","settings"].includes(s);$("nav").hidden=$("top").hidden=$("side").hidden=!m;document.body.classList.toggle("shell",m);$("fab").hidden=!(s=="lobby"||s=="moments");if(s=="moments")loadPosts();if(s=="favs")drawFavs();if(s=="settings")drawSet();if(s=="hist")loadHist();if(s=="blocked")drawBlocked();
+const views=["shop","login","register","lobby","room","dev","moments","profile","msgs","chat","admin","banned","sup","lib","notifs","favs","hist","blocked","settings","setup","terms","privacy"];
+const show=s=>{if(!$("offline").hidden)return;vw=s;views.forEach(v=>$(v).hidden=v!==s&&!(v=="room"&&inRoom));$("room").classList.toggle("bgr",!!inRoom&&s!="room");fl.hidden=!(inRoom&&s!="room");if(!fl.hidden)flPlace();const m=["lobby","dev","moments","profile","msgs","admin","lib","notifs","favs","hist","blocked","settings","shop"].includes(s);$("nav").hidden=$("top").hidden=$("side").hidden=!m;document.body.classList.toggle("shell",m);$("fab").hidden=!(s=="lobby"||s=="moments");if(s=="moments")loadPosts();if(s=="favs")drawFavs();if(s=="settings")drawSet();if(s=="hist")loadHist();if(s=="blocked")drawBlocked();
   document.querySelectorAll("#nav [data-go],#side [data-go]").forEach(b=>b.classList.toggle("act",b.dataset.go==s));if(s!="room")fsOff();$("adminb").hidden=!(me&&me.email==ADMIN);if(s=="lib")XW.render($("libbody"),true,$("libv"));scrollTo(0,0)};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const g=b.dataset.go;g=="soon"?toast("قريباً في التحديث القادم"):g=="profile"?openProfile(me.uid):g=="msgs"?openMsgs():g=="notifs"?$("bell").click():show(g)});
 
@@ -588,8 +588,24 @@ function drawWheel(){const cv=$("wheelC"),x=cv.getContext("2d"),R=cv.width/2,n=W
 function beep(f,d,t=0,type="sine",v=0.08){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);const s=AC.currentTime+t;o.start(s);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(0.0001,s+d);o.stop(s+d+0.02)}catch{}}
 function pickPrize(){let r=Math.random()*100,acc=0;for(let i=0;i<WHEEL_PRIZES.length;i++){acc+=WHEEL_PRIZES[i].w;if(r<acc)return i}return WHEEL_PRIZES.length-1}
 async function api(path){try{const t=await auth.currentUser.getIdToken();const r=await fetch(path,{method:"POST",headers:{Authorization:"Bearer "+t}});return await r.json()}catch(e){return {ok:false,msg:"تعذر الاتصال بالسيرفر"}}}
-function loadCoins(){onValue(ref(db,"coins/"+me.uid),s=>{const b=s.val()?.bal||0;const el2=$("xbal");if(el2)el2.textContent="رصيدك: "+b.toLocaleString("en")+" XCoin"},()=>{})}
-async function claimGifts(){const w=await api("/api/welcome");if(w.granted)toast("🎁 هدية الترحيب: 100 XCoin");const d=await api("/api/daily");if(d.granted)toast("🎁 هديتك اليومية: 100 XCoin")}
+function loadCoins(){onValue(ref(db,"coins/"+me.uid),s=>{const v=s.val()||{};const b=(v.bal||0).toLocaleString("en");if($("xbal"))$("xbal").textContent=b;if($("shopBal"))$("shopBal").textContent=b+" XCoin";if(v.vip&&$("xvip"))$("xvip").textContent="VIP "+v.vip},()=>{})}
+async function claimGifts(){const w=await api("/api/welcome");if(w.granted)toast("🎁 هدية الترحيب: 100 XCoin");openDaily()}
+const DAILY_DAY=864e5;
+async function openDaily(){const v=(await get(ref(db,"coins/"+me.uid))).val()||{};
+  const last=v.dailyAt||0,now=Date.now(),claimable=!last||now-last>=DAILY_DAY;
+  const cont=last>0&&now-last<2*DAILY_DAY;
+  const cur=claimable?(cont?((v.streak||0)%7)+1:1):(v.streak||1);
+  const grid=$("dgrid");grid.replaceChildren();
+  for(let d=1;d<=7;d++){const done=claimable?d<cur:d<=cur,t=el("div","dt"+(done?" done":"")+(d==cur?" today":"")+(d==7?" vip":""));
+    t.append(el("b",0,d==7?"VIP 1":"اليوم "+d),el("span",0,"+"+(100+50*(d-1)).toLocaleString("en")),el("small",0,done?"✓ استلمت":(d==cur&&claimable?"اليوم":"")));grid.append(t)}
+  $("dsub").textContent=claimable?"اجمع هديتك اليوم وحافظ على السلسلة":"رجعت لك الهدية بعد "+Math.ceil((last+DAILY_DAY-now)/3600000)+" ساعة تقريباً";
+  $("dgo").disabled=!claimable;
+  if(claimable&&!$("dailyd").open)$("dailyd").showModal()}
+$("dgo").onclick=async()=>{$("dgo").disabled=true;const d=await api("/api/daily");
+  if(d.granted){toast("🎁 حصلت "+d.reward.toLocaleString("en")+" XCoin");if(d.day==7)toast("👑 فتحت VIP 1!")}else toast(d.msg||"تعذر الاستلام");
+  $("dailyd").close()};
+$("dclose").onclick=()=>$("dailyd").close();
+
 let WSPIN=false;
 async function spinWheel(){if(WSPIN)return;WSPIN=true;$("spinBtn").disabled=true;$("wres").textContent="...";
   const r=await api("/api/spin");
@@ -619,11 +635,28 @@ drawWheel();
 window.onTelegramAuth=async u=>{try{const t=await auth.currentUser.getIdToken();
   const r=await fetch("/api/tg-claim",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(u)});
   const j=await r.json();toast(j.msg||"تعذر")}catch(e){toast("تعذر الاتصال")}};
-async function loadTgWidget(){try{const r=await fetch("/api/tg-config");const j=await r.json();if(!j.username)return;
+async function loadTgWidget(){try{const r=await fetch("/api/tg-config");const j=await r.json();if(!j.username||!/^[A-Za-z0-9_]{5,32}$/.test(j.username))return;
   const box=$("tgbox");if(!box||box.dataset.ready)return;box.dataset.ready=1;
   const s=document.createElement("script");s.async=true;s.src="https://telegram.org/js/telegram-widget.js?22";
   s.setAttribute("data-telegram-login",j.username);s.setAttribute("data-size","large");s.setAttribute("data-radius","12");
   s.setAttribute("data-onauth","onTelegramAuth(user)");s.setAttribute("data-request-access","write");box.append(s)}catch(e){}}
+
+
+/* ---- شراء العملات: باقات + محادثة خاصة مع الإدارة ---- */
+const DEF_SHOP=[{c:500},{c:1000},{c:5000},{c:10000}];
+async function drawShop(){const box=$("shopList");box.replaceChildren();
+  const L=((await get(ref(db,"site/shop"))).val())||DEF_SHOP;
+  (Array.isArray(L)?L:Object.values(L)).forEach(p=>{const cd=el("div","shopcard");
+    const im=new Image();im.src="xcoin.png";im.alt="";
+    cd.append(im,el("b",0,Number(p.c).toLocaleString("en")+" XCoin"),el("small",0,p.p?String(p.p):"تواصل للسعر"));
+    const bt=el("button","pri","شراء");bt.onclick=()=>buyCoins(p.c);cd.append(bt);box.append(cd)})}
+async function buyCoins(c){const oid=(await get(ref(db,"site/ownerUid"))).val();
+  if(!oid||oid==me.uid)return toast(oid?"هذا حسابك":"قسم الشراء غير متاح حالياً");
+  await openChat(oid);
+  $("cname").textContent="قسم شراء العملات";
+  const im=new Image();im.src="xcoin.png";im.className="avs-img";$("cav").replaceChildren(im);
+  $("mt").value="أريد شراء "+Number(c).toLocaleString("en")+" XCoin";$("mt").focus()}
+$("shopBtn").onclick=()=>{show("shop");drawShop()};
 
 /* ---- الإشعارات والتفاعلات والمتابعات ---- */
 let nl,N={},NTAB="notif",PIMG={},rinfo,NGOT=-1;
@@ -864,7 +897,7 @@ function openEdit(){const d=U[me.uid]||{};$("ename").value=d.name||me.displayNam
 /* الإعداد الأولي */
 applyLang();
 let mbl;function loadMB(){if(mbl)return;mbl=1;ucl=1;onValue(ref(db,"userChats/"+me.uid),s=>{UC=s.val()||{};checkNewMsgs();const un=Object.values(UC).filter(c=>c&&c.unread&&c.from!==me.uid).length;document.querySelectorAll(".mbadge").forEach(b=>{b.hidden=!un;b.textContent=un>9?"9+":un});if(vw=="msgs")drawList()},e=>console.warn("userChats read failed:",e.code))}
-const boot=()=>{loadTgWidget();updNotifBtn();show("lobby");loadRooms();loadU();loadN();loadF();loadPres();loadMB();loadNotes();loadCoins();claimGifts()};
+const boot=()=>{if(me.email===ADMIN)set(ref(db,"site/ownerUid"),me.uid).catch(()=>{});loadTgWidget();updNotifBtn();show("lobby");loadRooms();loadU();loadN();loadF();loadPres();loadMB();loadNotes();loadCoins();claimGifts()};
 let SD={};
 async function gate(){let d;try{d=(await get(ref(db,"users/"+me.uid))).val()||{}}catch{return boot()}
   if(d.username&&d.country&&d.age&&d.gender)return boot();

@@ -475,3 +475,32 @@ table,pre,code{max-width:100%;overflow:auto}
 
 .tgbox{margin-top:10px;min-height:44px}
 .tgnote{margin:6px 0 0;font-size:12px;opacity:.85;color:#fff}
+
+/* ---- v25: إصلاح بطاقة XCoin + المتجر + هدية 7 أيام ---- */
+.xcard{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.xtx{flex:1 1 170px;min-width:0;display:grid;gap:6px}
+.xcoin{flex:none}
+#wheelBtn{width:100%}
+.tgbox{width:100%;overflow:hidden;min-height:0}
+.xbalrow{display:flex;align-items:center;gap:8px;margin-top:2px}
+.xmini{width:26px;height:26px}
+.xplus{width:30px;height:30px;border-radius:50%;border:0;background:#fff;color:#4c1d95;font-size:20px;font-weight:800;line-height:1;cursor:pointer}
+.shopbal{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;margin:6px 0 4px}
+.xmini2{width:34px;height:34px}
+.shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.shopcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px;justify-items:center;text-align:center}
+.shopcard img{width:54px;height:54px}
+.shopcard b{font-size:16px}
+.dailyd{border:0;padding:0;background:transparent;margin:auto}
+.dailyd::backdrop{background:#000a}
+.dcard{width:min(94vw,420px);background:linear-gradient(160deg,#1e1b4b,#4c1d95);color:#fff;border-radius:26px;padding:18px;display:grid;gap:12px;text-align:center;box-shadow:0 20px 60px #000a}
+.dhead{font-size:20px;font-weight:800}
+.dsub{font-size:13px;opacity:.85}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dt{border-radius:14px;padding:8px 4px;background:#0003;border:1px solid #fff2;display:grid;gap:2px;font-size:12px}
+.dt span{font-weight:700;color:#fde68a}
+.dt.done{background:#22c55e44}
+.dt.today{box-shadow:0 0 0 2px #fde68a inset}
+.dt.vip{background:linear-gradient(135deg,#f59e0b,#fde68a);color:#3b0764}
+.dt.vip span{color:#3b0764}
+.dcard .lnk{color:#fff !important}
