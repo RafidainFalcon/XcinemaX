@@ -836,9 +836,9 @@ async function admRooms(body){body.replaceChildren();const rm=(await get(ref(db,
 function admBroadcast(body){body.replaceChildren();
   const t=document.createElement("textarea");t.rows=3;t.placeholder="نص الإشعار (يوصل لكل المستخدمين)";
   const b=el("button","pri","إرسال للجميع");
-  b.onclick=async()=>{if(!t.value.trim())return toast("اكتب نص");if(!confirm("إرسال هذا الإشعار لكل المستخدمين؟"))return;b.disabled=true;const r=await api("/api/admin-broadcast",{text:t.value});b.disabled=false;toast(r.ok?"أُرسل إلى "+r.sent+" مستخدم":r.msg);if(r.ok)t.value=""};
+  b.onclick=async()=>{if(!t.value.trim())return toast("اكتب نص");if(!confirm("إرسال هذا الإشعار لكل المستخدمين؟"))return;b.disabled=true;const r=await api("/api/admin-action",{action:"broadcast",text:t.value});b.disabled=false;toast(r.ok?"أُرسل إلى "+r.sent+" مستخدم":r.msg);if(r.ok)t.value=""};
   body.append(admCard("إشعار جماعي",[t,b]))}
-async function admAudit(body){body.replaceChildren();const r=await api("/api/admin-audit");
+async function admAudit(body){body.replaceChildren();const r=await api("/api/admin-action",{action:"audit"});
   if(!r.ok)return body.append(el("div","empty-s",r.msg||"تعذر تحميل السجل"));
   const list=el("div","dlist");
   r.rows.forEach(x=>{const d=el("div","dlog");
@@ -857,17 +857,17 @@ function admBackup(body){body.replaceChildren();
   body.append(admCard("نسخ احتياطي للإعدادات",[el("p","mut","يصدّر الإعدادات والباقات ونافذة الترحيب. لا يشمل الأرصدة أو المستخدمين."),ex,fi,im]))}
 
 async function admMods(body){body.replaceChildren();
-  const r=await api("/api/admin-mods",{op:"list"});if(!r.ok)return body.append(el("div","empty-s",r.msg||"تعذر"));
+  const r=await api("/api/admin-action",{action:"mods_list"});if(!r.ok)return body.append(el("div","empty-s",r.msg||"تعذر"));
   const list=el("div","dlist");
   r.rows.forEach(m=>{const row=el("div","dlog");row.textContent=m.uid+" · "+(m.perms||[]).join("، ");
-    const rm=el("button","lnk","إزالة");rm.onclick=async()=>{const y=await api("/api/admin-mods",{op:"set",uid:m.uid,perms:[]});toast(y.ok?"أُزيل المشرف":y.msg);drawDash()};
+    const rm=el("button","lnk","إزالة");rm.onclick=async()=>{const y=await api("/api/admin-action",{action:"mods_set",uid:m.uid,perms:[]});toast(y.ok?"أُزيل المشرف":y.msg);drawDash()};
     row.append(rm);list.append(row)});
   const uid=document.createElement("input");uid.placeholder="UID المشرف";
   const boxes={};const pw=el("div","pbtns2");
   [["stats","الإحصائيات"],["users","المستخدمون والحظر"],["reports","البلاغات"],["economy","الاقتصاد والعملات"]].forEach(([k,t])=>{const c=document.createElement("input");c.type="checkbox";boxes[k]=c;const l=el("label","pchk");l.append(c,document.createTextNode(" "+t));pw.append(l)});
   const save=el("button","pri","حفظ الصلاحيات");
   save.onclick=async()=>{const v=uid.value.trim();if(!v)return toast("أدخل UID");const perms=Object.keys(boxes).filter(k=>boxes[k].checked);
-    const y=await api("/api/admin-mods",{op:"set",uid:v,perms});toast(y.ok?(perms.length?"تم حفظ الصلاحيات":"أُزيل المشرف"):y.msg);if(y.ok)drawDash()};
+    const y=await api("/api/admin-action",{action:"mods_set",uid:v,perms});toast(y.ok?(perms.length?"تم حفظ الصلاحيات":"أُزيل المشرف"):y.msg);if(y.ok)drawDash()};
   body.append(admCard("المشرفون الحاليون",[list]));
   body.append(admCard("إضافة مشرف أو تعديل صلاحياته",[admField("UID",uid),pw,save]));
   body.append(el("p","mut","المشرف يشوف فقط التبويبات اللي تعطيه صلاحيتها، ولا يقدر يغيّر الإعدادات أو الباقات أو نافذة الترحيب أو يشوف السجل الكامل."))}

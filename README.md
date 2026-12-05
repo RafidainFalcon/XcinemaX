@@ -1,4 +1,3 @@
-
 ## الدوال الخلفية (api/)
 الدوال تشتغل على Vercel وتكتب الرصيد عن طريق Firebase Admin. تحتاج متغيرات بيئة في Vercel ← Settings ← Environment Variables:
 - `FIREBASE_SERVICE_ACCOUNT`: محتوى ملف مفتاح الخدمة (JSON كامل، سطر واحد). لا تنشره أبداً في GitHub.
