@@ -90,7 +90,7 @@
    <button data-go="profile"><span data-i="user"></span><span data-t="profile">حسابي</span></button><button data-go="settings"><span data-i="gear"></span><span data-t="settings">الإعدادات</span></button><button id="theme"></button><button data-go="dev"><span data-i="info"></span><span data-t="dev">المطوّر</span></button><button id="out" class="danger"><span data-i="logout"></span><span data-t="logout">خروج</span></button></div></div></div>
 </header>
 
-<section id="lobby" hidden><div class="wrap">
+<section id="lobby" hidden><div class="wrap"><div class="xcard" id="xcard"><img src="xcoin.png" alt="XCoin" class="xcoin"><div class="xtx"><b>عملة XCoin الرسمية</b><span>هدية يومية 100 عملة لكل مستخدم</span><span class="xbal" id="xbal"></span><button class="pri" id="wheelBtn" style="margin-top:8px">عجلة الحظ</button><div id="tgbox" class="tgbox"></div><p class="tgnote">انضم لقناتنا على تيليجرام واستلم 50 XCoin</p></div></div>
   <h2 data-t="live">الغرف المباشرة</h2><p class="mut" style="margin:4px 0 14px">انضم إلى غرفة أو أنشئ غرفتك الخاصة</p>
   <div class="search"><span data-i="search"></span><input id="q" placeholder="ابحث عن غرفة بالاسم أو الـID…"></div>
   <div class="chips" id="qf" style="margin:12px 0"></div><div id="qu"></div><div class="grid" id="rooms"></div>
@@ -196,6 +196,8 @@
 
 <dialog id="cmdlg" class="cmdlg"><div class="cmw"><header class="cmh"><button class="ib" id="cmx" data-i="x" aria-label="إغلاق"></button><b id="cmtitle">التعليقات</b><span style="width:40px"></span></header><div class="cmlist" id="cmlist"></div><div id="cmbar" hidden><span id="cmbarT"></span><button class="ib" id="cmbarX" data-i="x" aria-label="إلغاء"></button></div><div class="cmf"><input id="cmin" placeholder="اكتب تعليقاً…" maxlength="200" autocomplete="off" enterkeyhint="send"><button class="ib pri" id="cmsend" data-i="send" aria-label="إرسال"></button></div></div></dialog>
 <div id="banner" class="banner" hidden><div class="bav"></div><div class="bbody"><b id="bn_t"></b><span id="bn_b"></span></div></div>
+<dialog id="vidd" class="vidd"><div class="vbar"><button class="ib" id="vidx" data-i="x" aria-label="إغلاق"></button><b id="vidn"></b><a class="ib" id="vdl" download data-i="down" aria-label="تنزيل"></a></div><div class="vwrap"><video id="vidp" controls playsinline></video></div></dialog>
+<dialog id="wheeld" class="wheeld"><div class="wcard"><div class="wbar"><b>عجلة الحظ</b><button class="ib" id="wheelX" data-i="x" aria-label="إغلاق"></button></div><div class="wstage"><canvas id="wheelC" width="560" height="560"></canvas><div class="wptr"></div></div><div class="wres" id="wres">جرّب حظك!</div><button class="pri big" id="spinBtn">لف العجلة</button><p class="wnote" id="wnote">عرض تجريبي. الجوائز الحقيقية تُحدد من السيرفر بعد تفعيل الرصيد.</p></div></dialog>
 <dialog id="notedlg"><div class="dg"><h3 data-t="note_title">ملاحظتك</h3><textarea id="notein" maxlength="60" rows="2" data-tp="note_ph" placeholder="ملاحظة قصيرة (تظهر 24 ساعة)"></textarea><div class="row"><button class="pri" id="notesave" style="flex:1" data-t="publish">نشر</button><button onclick="this.closest('dialog').close()" data-t="cancel">إلغاء</button></div></div></dialog>
 <dialog id="pdlg"><div class="dg"><h3>لحظة جديدة</h3>
   <input id="pfile" type="file" accept="image/*"><input id="pcap" placeholder="اكتب وصفاً…" maxlength="300">

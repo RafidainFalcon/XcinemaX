@@ -1,4 +1,4 @@
-const V="xw-v17",VID="xw-videos";
+const V="xw-v24",VID="xw-videos";
 const SHELL=["./","index.html","style.css","app.js","offline.js","manifest.json","icon-192.png","icon-180.png","videos/list.json"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:"reload"})).catch(()=>{})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V&&x!=VID).map(x=>caches.delete(x)))).then(()=>clients.claim())));

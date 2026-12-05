@@ -373,7 +373,7 @@ function drawList(){drawNotes();const b=$("clist");b.replaceChildren();
     r.onclick=()=>openChat(u);b.append(r)})}
 $("msrch").oninput=drawList;
 
-function openChat(u){peer=u;cid=[me.uid,u].sort().join("_");show("chat");const d=U[u]||{};$("cname").replaceChildren(nmb(u,d.name));$("cav").replaceChildren(av(u,d.name));
+function openChat(u){peer=u;LASTSIG="";PMK=new Set();cid=[me.uid,u].sort().join("_");show("chat");const d=U[u]||{};$("cname").replaceChildren(nmb(u,d.name));$("cav").replaceChildren(av(u,d.name));
   rep=null;$("rbar").hidden=true;$("mt").value="";btnIc();cu.forEach(f=>f());MS=[];rd=0;
   cu=[onValue(query(ref(db,`chats/${cid}/messages`),limitToLast(60)),s=>{MS=[];s.forEach(c=>{MS.push([c.key,c.val()])});drawMsgs();if(vw=="chat")markRead()}),
       onValue(ref(db,`chats/${cid}/read/${u}`),s=>{rd=s.val()||0;drawMsgs()})]}
@@ -394,12 +394,27 @@ $("fimg").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)r
 $("fonce").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;$("adlg").close();try{sendMsg({ty:"once",img:await upl(f,900)})}catch(x){uerr(x)}};
 $("ffile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;$("adlg").close();if(f.size>2e6)return toast("الحد الأقصى للملف 2MB");
   const r=new FileReader();r.onload=()=>sendMsg({ty:"file",f:{n:f.name,s:f.size,d:r.result}});r.readAsDataURL(f)};
-function drawMsgs(){const l=$("mlist"),nb=l.scrollHeight-l.scrollTop-l.clientHeight<120||!l.children.length;l.innerHTML="";
+
+/* ---- فيديو داخل المحادثة: بطاقة + مشغل داخلي + تنزيل ---- */
+const isVid=n=>/\.(mp4|webm|mov|ogg|m4v)$/i.test(n||"");
+function vidCard(m){const w=el("div","vcard");const v=document.createElement("video");v.src=m.f.d;v.preload="metadata";v.muted=true;v.playsInline=true;
+  const p=el("div","vplay");p.innerHTML=svg("play");
+  w.append(v,p,el("small","vsz",(m.f.s/1048576).toFixed(1)+" MB"));w.onclick=()=>openVid(m);return w}
+function openVid(m){const d=$("vidd"),v=$("vidp");v.src=m.f.d;$("vidn").textContent=m.f.n;$("vdl").href=m.f.d;$("vdl").download=m.f.n;
+  v.onloadedmetadata=()=>{const land=v.videoWidth>v.videoHeight;d.classList.toggle("land",land);d.classList.toggle("port",!land)};
+  d.showModal();v.play().catch(()=>{})}
+$("vidx").onclick=()=>$("vidd").close();
+$("vidd").addEventListener("close",()=>{const v=$("vidp");v.pause();v.removeAttribute("src");v.load()});
+let LASTSIG="",PMK=new Set();
+const msgPreview=m=>m.ty=="img"?"📷 صورة":m.ty=="aud"?"🎤 رسالة صوتية":m.ty=="once"?"👁 صورة مؤقتة":m.ty=="file"?(isVid(m.f?.n)?"🎬 فيديو":"📎 ملف"):(m.t||"");
+function drawMsgs(){const sg=MS.map(x=>x[0]).join(",")+"|"+rd+"|"+peer;if(sg===LASTSIG&&$("mlist").children.length)return;LASTSIG=sg;
+  const l=$("mlist"),nb=l.scrollHeight-l.scrollTop-l.clientHeight<120||!l.children.length;l.innerHTML="";
   MS.forEach(([k,m])=>{try{const mine=m.u===me.uid,b=el("div","bub "+(mine?"me":"he"));
     if(m.r){const q=el("div","rq");q.append(el("b",0,m.r.n),el("span",0,m.r.t));b.append(q)}
     if(m.ty=="img"){const i=new Image();i.src=m.img;i.className="mimg";i.onclick=()=>{$("vimg").src=m.img;$("vdlg").showModal()};b.append(i)}
     else if(m.ty=="once"){const o=el("div","once"+(m.img?"":" gone"));o.innerHTML=svg("eye");o.append(el("span",0,m.img?(mine?"صورة مؤقتة (لم تُفتح بعد)":"صورة مؤقتة · اضغط للعرض"):"تم قراءتها"));
       if(m.img&&!mine)o.onclick=()=>{onceK=k;$("vimg").src=m.img;$("vdlg").showModal()};b.append(o)}
+    else if(m.ty=="file"&&isVid(m.f.n)){b.append(vidCard(m))}
     else if(m.ty=="file"){const f=el("div","fc"),ic=el("div","fic");ic.innerHTML=svg("file");const t=el("div");t.style.display="grid";t.append(el("b",0,m.f.n),el("small",0,(m.f.s/1024).toFixed(0)+" KB"));
       const a=el("a","ib btn");a.href=m.f.d;a.download=m.f.n;a.innerHTML=svg("down");a.style.cssText="width:38px;height:38px;padding:0;border-radius:50%";f.append(ic,t,a);b.append(f)}
     else if(m.ty=="aud"){const v=el("div","vb"),pb=el("button","ib"),au=new Audio(m.a),wf=el("div","wf");pb.innerHTML=svg("play");
@@ -547,14 +562,68 @@ function checkNewNotifs(){const keys=Object.keys(N);
     bannerShow(n.from,nm,txt,()=>{show("notifs");NTAB=IS_INTER(n)?"inter":"notif";drawN()});sysNotify(nm,txt,k)})}
   NSEEN=new Set(keys)}
 const IS_INTER=n=>["like","comment","reply","mention","nlike"].includes(n.ty);
-function checkNewMsgs(){const un=Object.values(UC).filter(c=>c&&c.unread&&c.from!==me.uid);
-  if(LASTUN!==null&&un.length>LASTUN){const ids=Object.keys(UC).filter(k=>UC[k]&&UC[k].unread&&UC[k].from!==me.uid).sort((a,b)=>(UC[b].at||0)-(UC[a].at||0));
-    const u=ids[0],d=U[u]||{};if(u){bannerShow(u,d.name,UC[u].last||"رسالة جديدة",()=>openChat(u));sysNotify(d.name||"رسالة جديدة",UC[u].last||"رسالة جديدة","msg_"+u)}}
-  LASTUN=un.length}
+let LASTAT=null;
+function checkNewMsgs(){const cur={};Object.keys(UC).forEach(k=>{const c=UC[k];if(c&&c.last&&c.from!==me.uid&&!BL[k])cur[k]=c.at||0});
+  if(LASTAT){Object.keys(cur).filter(k=>cur[k]>(LASTAT[k]||0)).forEach(k=>{const c=UC[k],nm=U[k]?.name||"";
+    bannerShow(k,nm,c.last,()=>openChat(k));sysNotify(nm||"رسالة جديدة",c.last,"msg_"+k)})}
+  LASTAT=cur}
 function enableNotifs(){if(!("Notification" in window))return toast("المتصفح ما يدعم الإشعارات");
   Notification.requestPermission().then(p=>{toast(p=="granted"?"تم تفعيل إشعارات الجهاز":"لم تُفعّل الإشعارات");updNotifBtn()})}
 function updNotifBtn(){const b=$("nperm");if(!b)return;b.textContent=("Notification" in window)?(Notification.permission=="granted"?"مفعّلة":"تفعيل"):"غير مدعوم";b.disabled=Notification.permission=="granted"}
 $("nperm").onclick=enableNotifs;
+
+
+/* ---- عجلة الحظ (عرض تجريبي: الاحتمالات تُطبّق على السيرفر لاحقاً) ---- */
+const WHEEL_PRIZES=[{v:50,w:25},{v:100,w:20},{v:200,w:15},{v:500,w:12},{v:1000,w:10},{v:2000,w:7},{v:5000,w:6},{v:10000,w:5}];
+let WANG=0,AC=null;
+const wheelCol=["#7C3AED","#A855F7","#6D28D9","#C084FC","#7C3AED","#A855F7","#6D28D9","#F59E0B"];
+function drawWheel(){const cv=$("wheelC"),x=cv.getContext("2d"),R=cv.width/2,n=WHEEL_PRIZES.length,A=2*Math.PI/n;
+  x.clearRect(0,0,cv.width,cv.height);x.save();x.translate(R,R);x.rotate(WANG);
+  WHEEL_PRIZES.forEach((p,i)=>{x.beginPath();x.moveTo(0,0);x.arc(0,0,R-8,i*A,(i+1)*A);x.closePath();x.fillStyle=wheelCol[i];x.fill();
+    x.strokeStyle="#fff3";x.lineWidth=3;x.stroke();
+    x.save();x.rotate(i*A+A/2);x.fillStyle="#fff";x.font="bold 30px system-ui";x.textAlign="right";x.textBaseline="middle";
+    x.fillText(p.v>=1000?(p.v/1000)+"K":p.v,R-30,0);x.restore()});
+  x.beginPath();x.arc(0,0,58,0,2*Math.PI);x.fillStyle="#1e1b4b";x.fill();x.strokeStyle="#A855F7";x.lineWidth=6;x.stroke();
+  x.fillStyle="#fff";x.font="bold 24px system-ui";x.textAlign="center";x.textBaseline="middle";x.fillText("X",0,2);x.restore()}
+function beep(f,d,t=0,type="sine",v=0.08){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);const s=AC.currentTime+t;o.start(s);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(0.0001,s+d);o.stop(s+d+0.02)}catch{}}
+function pickPrize(){let r=Math.random()*100,acc=0;for(let i=0;i<WHEEL_PRIZES.length;i++){acc+=WHEEL_PRIZES[i].w;if(r<acc)return i}return WHEEL_PRIZES.length-1}
+async function api(path){try{const t=await auth.currentUser.getIdToken();const r=await fetch(path,{method:"POST",headers:{Authorization:"Bearer "+t}});return await r.json()}catch(e){return {ok:false,msg:"تعذر الاتصال بالسيرفر"}}}
+function loadCoins(){onValue(ref(db,"coins/"+me.uid),s=>{const b=s.val()?.bal||0;const el2=$("xbal");if(el2)el2.textContent="رصيدك: "+b.toLocaleString("en")+" XCoin"},()=>{})}
+async function claimGifts(){const w=await api("/api/welcome");if(w.granted)toast("🎁 هدية الترحيب: 100 XCoin");const d=await api("/api/daily");if(d.granted)toast("🎁 هديتك اليومية: 100 XCoin")}
+let WSPIN=false;
+async function spinWheel(){if(WSPIN)return;WSPIN=true;$("spinBtn").disabled=true;$("wres").textContent="...";
+  const r=await api("/api/spin");
+  if(!r.ok){WSPIN=false;$("spinBtn").disabled=false;$("wres").textContent=r.msg||"تعذر اللف";return}
+  const idx=r.idx,n=WHEEL_PRIZES.length,A=2*Math.PI/n,TAU=2*Math.PI;
+  const base=(((-Math.PI/2-(idx*A+A/2))%TAU)+TAU)%TAU;
+  const start=WANG,delta=(((base-start)%TAU)+TAU)%TAU;
+  const dist=delta+TAU*(5+Math.floor(Math.random()*3));
+  const t0=performance.now(),D=5200;let lastSlice=-1;
+  const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,4);
+    WANG=start+dist*e;
+    const slice=Math.floor((((-Math.PI/2-WANG)%TAU)+2*TAU)%TAU/A);
+    if(slice!==lastSlice){lastSlice=slice;beep(900-k*400,0.04,0,"square",0.05)}
+    drawWheel();
+    if(k<1)requestAnimationFrame(step);
+    else{WSPIN=false;$("spinBtn").disabled=false;
+      $("wres").textContent=idx==n-1?"🎉 الجائزة الكبرى! "+r.v.toLocaleString("en")+" XCoin":"ربحت "+r.v.toLocaleString("en")+" XCoin";
+      if(idx==n-1){[523,659,784,1046].forEach((f,i)=>beep(f,0.35,i*0.12,"triangle",0.12))}else beep(660,0.2,0,"sine",0.1)}};
+  requestAnimationFrame(step)}
+$("wheelBtn").onclick=()=>{drawWheel();$("wheeld").showModal()};
+$("wheelX").onclick=()=>$("wheeld").close();
+$("spinBtn").onclick=spinWheel;
+drawWheel();
+
+
+/* ---- ربط تيليجرام: 50 XCoin عند الانضمام للقناة ---- */
+window.onTelegramAuth=async u=>{try{const t=await auth.currentUser.getIdToken();
+  const r=await fetch("/api/tg-claim",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(u)});
+  const j=await r.json();toast(j.msg||"تعذر")}catch(e){toast("تعذر الاتصال")}};
+async function loadTgWidget(){try{const r=await fetch("/api/tg-config");const j=await r.json();if(!j.username)return;
+  const box=$("tgbox");if(!box||box.dataset.ready)return;box.dataset.ready=1;
+  const s=document.createElement("script");s.async=true;s.src="https://telegram.org/js/telegram-widget.js?22";
+  s.setAttribute("data-telegram-login",j.username);s.setAttribute("data-size","large");s.setAttribute("data-radius","12");
+  s.setAttribute("data-onauth","onTelegramAuth(user)");s.setAttribute("data-request-access","write");box.append(s)}catch(e){}}
 
 /* ---- الإشعارات والتفاعلات والمتابعات ---- */
 let nl,N={},NTAB="notif",PIMG={},rinfo,NGOT=-1;
@@ -795,7 +864,7 @@ function openEdit(){const d=U[me.uid]||{};$("ename").value=d.name||me.displayNam
 /* الإعداد الأولي */
 applyLang();
 let mbl;function loadMB(){if(mbl)return;mbl=1;ucl=1;onValue(ref(db,"userChats/"+me.uid),s=>{UC=s.val()||{};checkNewMsgs();const un=Object.values(UC).filter(c=>c&&c.unread&&c.from!==me.uid).length;document.querySelectorAll(".mbadge").forEach(b=>{b.hidden=!un;b.textContent=un>9?"9+":un});if(vw=="msgs")drawList()},e=>console.warn("userChats read failed:",e.code))}
-const boot=()=>{updNotifBtn();show("lobby");loadRooms();loadU();loadN();loadF();loadPres();loadMB();loadNotes()};
+const boot=()=>{loadTgWidget();updNotifBtn();show("lobby");loadRooms();loadU();loadN();loadF();loadPres();loadMB();loadNotes();loadCoins();claimGifts()};
 let SD={};
 async function gate(){let d;try{d=(await get(ref(db,"users/"+me.uid))).val()||{}}catch{return boot()}
   if(d.username&&d.country&&d.age&&d.gender)return boot();

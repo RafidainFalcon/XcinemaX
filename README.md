@@ -1,13 +1,14 @@
-# XWatch
 
-موقع تطبيق مشاهدة معاً (ملفات ثابتة، بدون خطوة بناء).
+## الدوال الخلفية (api/)
+الدوال تشتغل على Vercel وتكتب الرصيد عن طريق Firebase Admin. تحتاج متغيرات بيئة في Vercel ← Settings ← Environment Variables:
+- `FIREBASE_SERVICE_ACCOUNT`: محتوى ملف مفتاح الخدمة (JSON كامل، سطر واحد). لا تنشره أبداً في GitHub.
+- `FIREBASE_DB_URL` (اختياري): `https://xwatch-546f6-default-rtdb.firebaseio.com`
 
-## التشغيل
-- الواجهة: `index.html` + `app.js` + `style.css`
-- الخلفية: Firebase Realtime Database و Authentication (مشروع `xwatch-546f6`)
-- قواعد الحماية: `database.rules.json` (يجب نشرها من Firebase Console ← Realtime Database ← Rules)
+المسارات: `/api/welcome` (هدية الترحيب مرة وحدة)، `/api/daily` (100 كل 24 ساعة)، `/api/spin` (عجلة الحظ مرة باليوم، والنتيجة تُحسب على السيرفر).
 
-## النشر على Vercel
-1. ارفع هذا المجلد إلى مستودع GitHub جديد.
-2. في Vercel: Add New ← Project ← اختر المستودع ← Deploy (لا تحتاج أي إعدادات بناء، Framework: Other).
-3. بعد النشر، أضف النطاق في Firebase ← Authentication ← Settings ← Authorized domains.
+## تيليجرام (هدية الانضمام للقناة)
+متغيرات Vercel الإضافية:
+- `TELEGRAM_BOT_TOKEN`: توكن البوت (سري).
+- `TELEGRAM_BOT_USERNAME`: يوزرنيم البوت بدون @.
+- `TELEGRAM_CHANNEL`: يوزرنيم القناة مثل `@xwatch_channel`، أو المعرّف الرقمي للقناة الخاصة.
+البوت لازم يكون أدمن في القناة.
