@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+<defs><linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b45309"/><stop offset=".5" stop-color="#fde047"/><stop offset="1" stop-color="#f97316"/></linearGradient><radialGradient id="face" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffbeb"/><stop offset="1" stop-color="#facc15"/><stop offset="1" stop-color="#ca8a04"/></radialGradient><linearGradient id="crown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbeb"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fde047" stop-opacity=".9"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="120" cy="134" r="104" fill="url(#glow)" opacity=".55"/>
+<g>
+<circle cx="120" cy="124" r="92" fill="url(#ring)" stroke="#ffffff55" stroke-width="3"/>
+<circle cx="120" cy="124" r="78" fill="none" stroke="#ffffff66" stroke-width="2" stroke-dasharray="3 5"/>
+<circle cx="120" cy="124" r="66" fill="url(#face)" stroke="#00000044" stroke-width="3"/>
+<path d="M80 150 Q120 180 160 150" fill="none" stroke="#ffffff55" stroke-width="3"/>
+</g>
+<path d="M78 58 L96 26 L120 50 L144 26 L162 58 Z" fill="url(#crown)" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/><circle cx="96" cy="26" r="5" fill="#fef08a"/><circle cx="120" cy="50" r="5" fill="#fef08a"/><circle cx="144" cy="26" r="5" fill="#fef08a"/>
+
+
+<text x="120" y="142" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="58" fill="#422006">6</text>
+<rect x="66" y="206" width="108" height="24" rx="12" fill="#0b0b1a" opacity=".85"/>
+<text x="120" y="223" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" fill="#ffffff">VIP 6 · تاج</text>
+</svg>

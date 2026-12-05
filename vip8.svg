@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+<defs><linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7f1d1d"/><stop offset=".5" stop-color="#fb923c"/><stop offset="1" stop-color="#dc2626"/></linearGradient><radialGradient id="face" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff7ed"/><stop offset="1" stop-color="#f97316"/><stop offset="1" stop-color="#991b1b"/></radialGradient><linearGradient id="crown" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#991b1b"/><stop offset=".5" stop-color="#f97316"/><stop offset="1" stop-color="#fde68a"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fb923c" stop-opacity=".9"/><stop offset="1" stop-color="#fb923c" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="120" cy="134" r="104" fill="url(#glow)" opacity=".55"/>
+<g>
+<circle cx="120" cy="124" r="92" fill="url(#ring)" stroke="#ffffff55" stroke-width="3"/>
+<circle cx="120" cy="124" r="78" fill="none" stroke="#ffffff66" stroke-width="2" stroke-dasharray="3 5"/>
+<circle cx="120" cy="124" r="66" fill="url(#face)" stroke="#00000044" stroke-width="3"/>
+<path d="M80 150 Q120 180 160 150" fill="none" stroke="#ffffff55" stroke-width="3"/>
+</g>
+<path d="M120 4 C112 22 136 26 128 44 C146 36 150 22 146 14 C166 30 170 56 150 66 L90 66 C70 56 74 30 94 14 C90 24 96 34 104 34 C104 20 112 14 120 4 Z" fill="url(#crown)" stroke="#7c2d12" stroke-width="2"/>
+
+
+<text x="120" y="142" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="58" fill="#ffffff">8</text>
+<rect x="66" y="206" width="108" height="24" rx="12" fill="#0b0b1a" opacity=".85"/>
+<text x="120" y="223" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" fill="#ffffff">VIP 8 · أسطوري</text>
+</svg>

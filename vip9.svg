@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+<defs><linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e1b4b"/><stop offset=".5" stop-color="#60a5fa"/><stop offset="1" stop-color="#a78bfa"/></linearGradient><radialGradient id="face" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#dbeafe"/><stop offset="1" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e1b4b"/></radialGradient><linearGradient id="crown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbeb"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#60a5fa" stop-opacity=".9"/><stop offset="1" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="120" cy="134" r="104" fill="url(#glow)" opacity=".55"/>
+<g><animateTransform attributeName="transform" type="rotate" from="0 120 120" to="360 120 120" dur="14s" repeatCount="indefinite"/>
+<circle cx="120" cy="124" r="92" fill="url(#ring)" stroke="#ffffff55" stroke-width="3"/>
+<circle cx="120" cy="124" r="78" fill="none" stroke="#ffffff66" stroke-width="2" stroke-dasharray="3 5"/>
+<circle cx="120" cy="124" r="66" fill="url(#face)" stroke="#00000044" stroke-width="3"/>
+<path d="M80 150 Q120 180 160 150" fill="none" stroke="#ffffff55" stroke-width="3"/>
+</g>
+
+<path d="M38 32.0 L40.0 38.0 L46.0 40 L40.0 42.0 L38 48.0 L36.0 42.0 L30.0 40 L36.0 38.0 Z" fill="#fde68a"><animate attributeName="opacity" values="1;.3;1" dur="2.4s" repeatCount="indefinite"/></path><path d="M202 24.4 L204.4 31.6 L211.6 34 L204.4 36.4 L202 43.6 L199.6 36.4 L192.4 34 L199.6 31.6 Z" fill="#fde68a"><animate attributeName="opacity" values="1;.3;1" dur="2.4s" repeatCount="indefinite"/></path><path d="M214 123.6 L215.6 128.4 L220.4 130 L215.6 131.6 L214 136.4 L212.4 131.6 L207.6 130 L212.4 128.4 Z" fill="#fde68a"><animate attributeName="opacity" values="1;.3;1" dur="2.4s" repeatCount="indefinite"/></path><path d="M26 121.6 L27.6 126.4 L32.4 128 L27.6 129.6 L26 134.4 L24.4 129.6 L19.6 128 L24.4 126.4 Z" fill="#fde68a"><animate attributeName="opacity" values="1;.3;1" dur="2.4s" repeatCount="indefinite"/></path><path d="M120 -1.6000000000000014 L122.4 5.6 L129.6 8 L122.4 10.4 L120 17.6 L117.6 10.4 L110.4 8 L117.6 5.6 Z" fill="#fde68a"><animate attributeName="opacity" values="1;.3;1" dur="2.4s" repeatCount="indefinite"/></path>
+
+<text x="120" y="142" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="58" fill="#ffffff">9</text>
+<rect x="66" y="206" width="108" height="24" rx="12" fill="#0b0b1a" opacity=".85"/>
+<text x="120" y="223" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" fill="#ffffff">VIP 9 · كوكبي</text>
+</svg>

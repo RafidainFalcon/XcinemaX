@@ -31,9 +31,9 @@ const toast=t=>{const d=el("div","toast",t);document.body.append(d);setTimeout((
 const setTheme=t=>{document.documentElement.dataset.theme=localStorage.theme=t;$("theme").innerHTML=svg(t=="dark"?"sun":"moon")};
 setTheme(document.documentElement.dataset.theme);
 $("theme").onclick=()=>setTheme(document.documentElement.dataset.theme=="dark"?"light":"dark");
-const views=["shop","login","register","lobby","room","dev","moments","profile","msgs","chat","admin","banned","sup","lib","notifs","favs","hist","blocked","settings","setup","terms","privacy"];
-const show=s=>{if(!$("offline").hidden)return;vw=s;views.forEach(v=>$(v).hidden=v!==s&&!(v=="room"&&inRoom));$("room").classList.toggle("bgr",!!inRoom&&s!="room");fl.hidden=!(inRoom&&s!="room");if(!fl.hidden)flPlace();const m=["lobby","dev","moments","profile","msgs","admin","lib","notifs","favs","hist","blocked","settings","shop"].includes(s);$("nav").hidden=$("top").hidden=$("side").hidden=!m;document.body.classList.toggle("shell",m);$("fab").hidden=!(s=="lobby"||s=="moments");if(s=="moments")loadPosts();if(s=="favs")drawFavs();if(s=="settings")drawSet();if(s=="hist")loadHist();if(s=="blocked")drawBlocked();
-  document.querySelectorAll("#nav [data-go],#side [data-go]").forEach(b=>b.classList.toggle("act",b.dataset.go==s));if(s!="room")fsOff();$("adminb").hidden=!(me&&me.email==ADMIN);if(s=="lib")XW.render($("libbody"),true,$("libv"));scrollTo(0,0)};
+const views=["dash","tasks","shop","login","register","lobby","room","dev","moments","profile","msgs","chat","admin","banned","sup","lib","notifs","favs","hist","blocked","settings","setup","terms","privacy"];
+const show=s=>{if(!$("offline").hidden)return;vw=s;views.forEach(v=>$(v).hidden=v!==s&&!(v=="room"&&inRoom));$("room").classList.toggle("bgr",!!inRoom&&s!="room");fl.hidden=!(inRoom&&s!="room");if(!fl.hidden)flPlace();const m=["lobby","dev","moments","profile","msgs","admin","lib","notifs","favs","hist","blocked","settings","shop","dash","tasks"].includes(s);$("nav").hidden=$("top").hidden=$("side").hidden=!m;document.body.classList.toggle("shell",m);$("fab").hidden=!(s=="lobby"||s=="moments");if(s=="moments")loadPosts();if(s=="favs")drawFavs();if(s=="settings")drawSet();if(s=="hist")loadHist();if(s=="blocked")drawBlocked();
+  document.querySelectorAll("#nav [data-go],#side [data-go]").forEach(b=>b.classList.toggle("act",b.dataset.go==s));if(s!="room")fsOff();$("adminb").hidden=!(me&&(me.email==ADMIN||MYPERM.length));if(s=="lib")XW.render($("libbody"),true,$("libv"));scrollTo(0,0);if(s=="tasks")drawTasks();if(s=="shop"){drawShop();drawVipShop()}};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const g=b.dataset.go;g=="soon"?toast("قريباً في التحديث القادم"):g=="profile"?openProfile(me.uid):g=="msgs"?openMsgs():g=="notifs"?$("bell").click():show(g)});
 
 /* ---- الحساب ---- */
@@ -587,11 +587,13 @@ function drawWheel(){const cv=$("wheelC"),x=cv.getContext("2d"),R=cv.width/2,n=W
   x.fillStyle="#fff";x.font="bold 24px system-ui";x.textAlign="center";x.textBaseline="middle";x.fillText("X",0,2);x.restore()}
 function beep(f,d,t=0,type="sine",v=0.08){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);const s=AC.currentTime+t;o.start(s);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(0.0001,s+d);o.stop(s+d+0.02)}catch{}}
 function pickPrize(){let r=Math.random()*100,acc=0;for(let i=0;i<WHEEL_PRIZES.length;i++){acc+=WHEEL_PRIZES[i].w;if(r<acc)return i}return WHEEL_PRIZES.length-1}
-async function api(path){try{const t=await auth.currentUser.getIdToken();const r=await fetch(path,{method:"POST",headers:{Authorization:"Bearer "+t}});return await r.json()}catch(e){return {ok:false,msg:"تعذر الاتصال بالسيرفر"}}}
-function loadCoins(){onValue(ref(db,"coins/"+me.uid),s=>{const v=s.val()||{};const b=(v.bal||0).toLocaleString("en");if($("xbal"))$("xbal").textContent=b;if($("shopBal"))$("shopBal").textContent=b+" XCoin";if(v.vip&&$("xvip"))$("xvip").textContent="VIP "+v.vip},()=>{})}
+async function api(path,body){try{const t=await auth.currentUser.getIdToken();const h={Authorization:"Bearer "+t};const o={method:"POST",headers:h};if(body){h["Content-Type"]="application/json";o.body=JSON.stringify(body)}const r=await fetch(path,o);return await r.json()}catch(e){return {ok:false,msg:"تعذر الاتصال بالسيرفر"}}}
+const VIP_NAMES=["","برونزي","فضي","ذهبي","بلاتيني","ماسي","تاج","ملكي","أسطوري","كوكبي","إمبراطوري","خالد","الأساطير"];
+function setVip(l){const b=$("xvip");if(!b)return;if(!l){b.hidden=true;return}b.hidden=false;b.className="vipb lv"+l;const im=new Image();im.src="vip"+l+".svg";im.alt="";im.className="xvipimg";const tx=document.createElement("span");tx.textContent="VIP "+l+" · "+VIP_NAMES[l];b.replaceChildren(im,tx)}
+function loadCoins(){onValue(ref(db,"coins/"+me.uid),s=>{const v=s.val()||{};const b=(v.bal||0).toLocaleString("en");if($("xbal"))$("xbal").textContent=b;if($("shopBal"))$("shopBal").textContent=b+" XCoin";setVip(v.vip||0)},()=>{})}
 async function claimGifts(){const w=await api("/api/welcome");if(w.granted)toast("🎁 هدية الترحيب: 100 XCoin");openDaily()}
 const DAILY_DAY=864e5;
-async function openDaily(){const v=(await get(ref(db,"coins/"+me.uid))).val()||{};
+async function openDaily(force){const v=(await get(ref(db,"coins/"+me.uid))).val()||{};
   const last=v.dailyAt||0,now=Date.now(),claimable=!last||now-last>=DAILY_DAY;
   const cont=last>0&&now-last<2*DAILY_DAY;
   const cur=claimable?(cont?((v.streak||0)%7)+1:1):(v.streak||1);
@@ -600,7 +602,7 @@ async function openDaily(){const v=(await get(ref(db,"coins/"+me.uid))).val()||{
     t.append(el("b",0,d==7?"VIP 1":"اليوم "+d),el("span",0,"+"+(100+50*(d-1)).toLocaleString("en")),el("small",0,done?"✓ استلمت":(d==cur&&claimable?"اليوم":"")));grid.append(t)}
   $("dsub").textContent=claimable?"اجمع هديتك اليوم وحافظ على السلسلة":"رجعت لك الهدية بعد "+Math.ceil((last+DAILY_DAY-now)/3600000)+" ساعة تقريباً";
   $("dgo").disabled=!claimable;
-  if(claimable&&!$("dailyd").open)$("dailyd").showModal()}
+  if((claimable||force)&&!$("dailyd").open)$("dailyd").showModal()}
 $("dgo").onclick=async()=>{$("dgo").disabled=true;const d=await api("/api/daily");
   if(d.granted){toast("🎁 حصلت "+d.reward.toLocaleString("en")+" XCoin");if(d.day==7)toast("👑 فتحت VIP 1!")}else toast(d.msg||"تعذر الاستلام");
   $("dailyd").close()};
@@ -631,16 +633,31 @@ $("spinBtn").onclick=spinWheel;
 drawWheel();
 
 
-/* ---- ربط تيليجرام: 50 XCoin عند الانضمام للقناة ---- */
-window.onTelegramAuth=async u=>{try{const t=await auth.currentUser.getIdToken();
-  const r=await fetch("/api/tg-claim",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(u)});
-  const j=await r.json();toast(j.msg||"تعذر")}catch(e){toast("تعذر الاتصال")}};
-async function loadTgWidget(){try{const r=await fetch("/api/tg-config");const j=await r.json();if(!j.username||!/^[A-Za-z0-9_]{5,32}$/.test(j.username))return;
-  const box=$("tgbox");if(!box||box.dataset.ready)return;box.dataset.ready=1;
-  const s=document.createElement("script");s.async=true;s.src="https://telegram.org/js/telegram-widget.js?22";
-  s.setAttribute("data-telegram-login",j.username);s.setAttribute("data-size","large");s.setAttribute("data-radius","12");
-  s.setAttribute("data-onauth","onTelegramAuth(user)");s.setAttribute("data-request-access","write");box.append(s)}catch(e){}}
+/* ---- ربط تيليجرام بدون تسجيل دخول: افتح البوت، ثم تحقّق من الانضمام للقناة ---- */
+function renderTg(){const box=$("tgbox");if(!box||box.dataset.ready)return;box.dataset.ready=1;box.replaceChildren();
+  const b1=el("button","pri","افتح البوت للربط");const b2=el("button","lnk","تحقق واستلم 50 XCoin");
+  b1.onclick=async()=>{b1.disabled=true;const r=await api("/api/tg-link");b1.disabled=false;
+    if(r.ok){window.open(r.url,"_blank","noopener");toast("اضغط Start في البوت، ثم ارجع واضغط تحقق")}else toast(r.msg||"تعذر")};
+  b2.onclick=async()=>{b2.disabled=true;const r=await api("/api/tg-claim");b2.disabled=false;toast(r.msg||"تعذر")};
+  box.append(b1,b2)}
 
+/* ---- رتب VIP: شراء بالعملات (الرتبة التالية فقط) ---- */
+const VIP_PRICES=[0,1000,2500,5000,9000,15000,25000,40000,65000,100000,160000,250000];
+async function drawVipShop(){const box=$("vipList");if(!box)return;box.replaceChildren();
+  const PR=((await get(ref(db,"site/config/vipPrices"))).val()) || VIP_PRICES;
+  const v=(await get(ref(db,"coins/"+me.uid))).val()||{};const cur=v.vip||0;
+  for(let l=1;l<=12;l++){const cd=el("div","vipcard lv"+l);
+    const b=new Image();b.src="vip"+l+".svg";b.alt="VIP "+l+" · "+VIP_NAMES[l];b.className="vipimg";b.loading="lazy";
+    const pr=el("small",0,Number(PR[l]||VIP_PRICES[l]).toLocaleString("en")+" XCoin");
+    const bt=el("button",l==cur+1?"pri":"lnk",l<=cur?"مفعّلة ✓":(l==cur+1?"اشترِ":"مقفلة"));
+    bt.disabled=l!=cur+1;
+    bt.onclick=async()=>{bt.disabled=true;const r=await api("/api/buy-vip",{level:l});toast(r.ok?"👑 تمت ترقيتك إلى VIP "+l:(r.msg||"تعذر"));drawVipShop()};
+    cd.append(b,pr,bt);box.append(cd)}}
+
+
+/* ---- صفحة المهام ---- */
+function drawTasks(){renderTg();loadCoins()}
+$("dailyBtn").onclick=()=>openDaily(true);
 
 /* ---- شراء العملات: باقات + محادثة خاصة مع الإدارة ---- */
 const DEF_SHOP=[{c:500},{c:1000},{c:5000},{c:10000}];
@@ -656,7 +673,214 @@ async function buyCoins(c){const oid=(await get(ref(db,"site/ownerUid"))).val();
   $("cname").textContent="قسم شراء العملات";
   const im=new Image();im.src="xcoin.png";im.className="avs-img";$("cav").replaceChildren(im);
   $("mt").value="أريد شراء "+Number(c).toLocaleString("en")+" XCoin";$("mt").focus()}
-$("shopBtn").onclick=()=>{show("shop");drawShop()};
+$("shopBtn").onclick=()=>show("shop");
+
+
+/* ---- نافذة الترحيب (تتحكم فيها الإدارة من site/popup) ---- */
+function showPromo(p,key){
+  $("promoTx").textContent=p.text||"";
+  const im=$("promoImg");if(p.img){im.src=p.img;im.hidden=false}else im.hidden=true;
+  const bx=$("promoBtns");bx.replaceChildren();
+  (p.buttons||[]).forEach((b,i)=>{const bt=el("button",b.primary?"pri":"",b.label||"...");
+    bt.onclick=async()=>{
+      if(b.type=="link"){if(b.url)window.open(b.url,"_blank","noopener");if(key)localStorage.setItem(key,"1");$("promod").close();return}
+      if(b.type=="coins"){if(!key)return toast("هذي معاينة فقط");bt.disabled=true;const r=await api("/api/popup-claim",{i});
+        toast(r.ok?"🎁 حصلت "+Number(r.amount).toLocaleString("en")+" XCoin":(r.msg||"تعذر"));
+        if(r.ok||/قبل/.test(r.msg||"")){localStorage.setItem(key,"1");$("promod").close()}else bt.disabled=false}};
+    bx.append(bt)});
+  if(!$("promod").open)$("promod").showModal();
+  if(key)$("promod").addEventListener("close",()=>localStorage.setItem(key,"1"),{once:true})}
+async function loadPopup(){try{const p=(await get(ref(db,"site/popup"))).val();if(!p||!p.version)return;
+  const key="xwp_"+p.version;if(localStorage.getItem(key))return;showPromo(p,key)}catch(e){console.warn("popup:",e)}}
+$("promoX").onclick=()=>$("promod").close();
+
+
+/* ---- لوحة الإدارة (داشبورد) ---- */
+const DASH_BAR=(vals,labels,cls)=>{const mx=Math.max(1,...vals);const wrap=el("div","dbars");
+  vals.forEach((v,i)=>{const col=el("div","dcol");const b=el("div","dbar "+(cls||""));b.style.height=Math.max(4,(v/mx)*100)+"%";b.title=v;
+    col.append(el("small","dval",String(v)),b,el("small","dlab",labels[i]));wrap.append(col)});return wrap};
+let PB=[];
+const ADM={tab:"overview",stats:null};
+const DEF_VIP=[0,1000,2500,5000,9000,15000,25000,40000,65000,100000,160000,250000];
+function pbRow(bt){const r=el("div","pbrow");
+  const lab=document.createElement("input");lab.placeholder="نص الزر";lab.value=bt.label||"";lab.oninput=()=>bt.label=lab.value;
+  const ty=document.createElement("select");[["coins","عملات"],["link","رابط"]].forEach(([v,t])=>ty.add(new Option(t,v)));ty.value=bt.type||"coins";
+  const val=document.createElement("input");
+  const sync=()=>{const isC=ty.value=="coins";val.type=isC?"number":"url";val.placeholder=isC?"عدد العملات":"https://…";val.value=isC?(bt.amount||""):(bt.url||"")};
+  val.oninput=()=>{if(ty.value=="coins")bt.amount=Number(val.value);else bt.url=val.value};
+  ty.onchange=()=>{bt.type=ty.value;sync()};sync();
+  const pr=document.createElement("input");pr.type="checkbox";pr.checked=!!bt.primary;pr.onchange=()=>bt.primary=pr.checked;
+  const pl=el("label","pchk");pl.append(pr,document.createTextNode(" أساسي"));
+  const rm=el("button","lnk","حذف");rm.onclick=()=>{PB=PB.filter(x=>x!==bt);r.remove()};
+  r.append(lab,ty,val,pl,rm);return r}
+const ADM_TABS=[["overview","نظرة عامة","stats"],["users","المستخدمون","users"],["reports","البلاغات","reports"],["rooms","الغرف","owner"],["broadcast","إشعار جماعي","owner"],["economy","الاقتصاد","economy"],["shop","المتجر","owner"],["popup","نافذة الترحيب","owner"],["audit","السجل","owner"],["backup","النسخ","owner"],["mods","المشرفون","owner"],["system","النظام","owner"]];
+let MYPERM=[];
+const isOwnerAdm=()=>!!(me&&me.email==ADMIN);
+const canTab=perm=>isOwnerAdm()||(perm!=="owner"&&MYPERM.includes(perm));
+async function loadMyPerms(){try{const v=(await get(ref(db,"admins/"+me.uid))).val();MYPERM=(v&&v.perms)||[];show(vw||"lobby")}catch(e){}}
+function admCard(t,body){const p=el("div","dpanel");p.append(el("h3",0,t));body.forEach(x=>p.append(x));return p}
+function admField(label,input){const w=el("label","afield");w.append(el("span",0,label),input);return w}
+function numIn(v,min){const i=document.createElement("input");i.type="number";i.min=String(min??0);i.value=v??"";return i}
+async function drawDash(){
+  const root=$("dashBody");root.replaceChildren();
+  const tabs=el("div","dtabs");ADM_TABS.filter(([k,t,p])=>canTab(p)).forEach(([k,t])=>{const b=el("button",ADM.tab==k?"dtab act":"dtab",t);b.onclick=()=>{ADM.tab=k;drawDash()};tabs.append(b)});
+  root.append(tabs);const body=el("div","dbody");root.append(body);
+  body.append(el("div","empty-s","جاري التحميل…"));
+  try{
+    if(ADM.tab=="overview")await admOverview(body);
+    else if(ADM.tab=="users")admUsers(body);
+    else if(ADM.tab=="reports")await admReports(body);
+    else if(ADM.tab=="mods")await admMods(body);
+    else if(ADM.tab=="rooms")await admRooms(body);
+    else if(ADM.tab=="broadcast")admBroadcast(body);
+    else if(ADM.tab=="audit")await admAudit(body);
+    else if(ADM.tab=="backup")admBackup(body);
+    else if(ADM.tab=="economy")await admEconomy(body);
+    else if(ADM.tab=="shop")await admShop(body);
+    else if(ADM.tab=="popup")await admPopup(body);
+    else admSystem(body);
+  }catch(e){body.replaceChildren(el("div","empty-s","تعذر التحميل: "+(e.message||e)))}}
+async function admOverview(body){const r=await api("/api/admin-stats");body.replaceChildren();
+  if(!r.ok)return body.append(el("div","empty-s",r.msg||"تعذر تحميل البيانات"));
+  const kpi=(t,v)=>{const k=el("div","kpi");k.append(el("small",0,t),el("b",0,Number(v).toLocaleString("en")));return k};
+  const g=el("div","kpis");g.append(kpi("المستخدمون",r.users),kpi("العملات المتداولة",r.circulation),kpi("أعضاء VIP",r.vipUsers),kpi("الهدية الأساسية",r.base));body.append(g);
+  body.append(admCard("هدايا اليوم (آخر 7 أيام)",[DASH_BAR(r.daily.map(d=>d.claims),r.daily.map(d=>d.day.slice(5)),"a")]));
+  body.append(admCard("توزيع رتب VIP",[DASH_BAR(r.vipDist,r.vipDist.map((_,i)=>String(i+1)),"v")]));
+  const ev=r.events||[];if(ev.length)body.append(admCard("التسجيلات والنشاط (آخر 7 أيام)",[DASH_BAR(ev.map(e=>e.signup||0),ev.map(e=>e.day.slice(5)),"a")]));
+  const rf=el("button","lnk","تحديث");rf.onclick=()=>drawDash();body.append(rf)}
+function admUsers(body){body.replaceChildren();
+  const q=document.createElement("input");q.placeholder="معرّف المستخدم (UID)";
+  const go=el("button","pri","بحث");const out=el("div");
+  const show=async uid=>{out.replaceChildren(el("div","empty-s","جاري التحميل…"));
+    const r=await api("/api/admin-action",{action:"info",uid});if(!r.ok)return out.replaceChildren(el("div","empty-s",r.msg||"تعذر"));
+    const c=r.coins||{};out.replaceChildren();
+    const info=el("div","kpis");info.append(
+      (()=>{const k=el("div","kpi");k.append(el("small",0,"الرصيد"),el("b",0,Number(c.bal||0).toLocaleString("en")));return k})(),
+      (()=>{const k=el("div","kpi");k.append(el("small",0,"VIP"),el("b",0,String(c.vip||0)));return k})(),
+      (()=>{const k=el("div","kpi");k.append(el("small",0,"تيليجرام"),el("b",0,r.tg?("@"+(r.tg.username||"—")):"غير مربوط"));return k})(),
+      (()=>{const k=el("div","kpi");k.append(el("small",0,"آخر هدية يومية"),el("b",0,c.dailyAt?new Date(c.dailyAt).toLocaleDateString("ar"):"—"));return k})());
+    out.append(info);
+    const amt=numIn("",1);const note=document.createElement("input");note.placeholder="ملاحظة (اختياري)";
+    const act=(label,val)=>{const b=el("button",val>0?"pri":"lnk",label);b.onclick=async()=>{const x=await api("/api/admin-action",{action:"grant",uid,amount:val,note:note.value});toast(x.ok?"تم، الرصيد الآن "+Number(x.bal).toLocaleString("en"):x.msg);if(x.ok)show(uid)};return b};
+    const ga=el("div","drow");const ab=el("button","pri","تطبيق المبلغ");
+    ab.onclick=async()=>{const n=Math.trunc(Number(amt.value));if(!n)return toast("أدخل مبلغ");const x=await api("/api/admin-action",{action:"grant",uid,amount:n,note:note.value});toast(x.ok?"تم":x.msg);if(x.ok)show(uid)};
+    ga.append(admField("مبلغ (سالب للخصم)",amt),note,ab);
+    const sel=document.createElement("select");for(let l=0;l<=12;l++)sel.add(new Option(l==0?"بدون رتبة":"VIP "+l,l));sel.value=c.vip||0;
+    const sv=el("button","pri","تطبيق الرتبة");sv.onclick=async()=>{const x=await api("/api/admin-action",{action:"setvip",uid,level:Number(sel.value)});toast(x.ok?"تم تغيير الرتبة":x.msg);if(x.ok)show(uid)};
+    const rd=el("button","lnk","إعادة تعيين الهدية اليومية");rd.onclick=async()=>{const x=await api("/api/admin-action",{action:"reset_daily",uid});toast(x.ok?"تمت الإعادة":x.msg)};
+    const qb=el("div","pbtns2");[[100,"+100"],[500,"+500"],[1000,"+1000"],[-100,"-100"]].forEach(([v,l])=>qb.append(act(l,v)));
+    out.append(admCard("تعديل الرصيد",[ga,admField("أزرار سريعة",qb)]));
+    out.append(admCard("الرتبة وأدوات",[admField("رتبة VIP",sel),sv,rd]));
+    const lg=el("div","dlist");(r.logs||[]).forEach(l=>{const row=el("div","dlog");row.textContent=(l.type||"")+" · "+(l.amount!=null?Number(l.amount).toLocaleString("en"):(l.level?"VIP "+l.level:""))+" · "+(l.at?new Date(l.at).toLocaleString("ar"):"");lg.append(row)});
+    const bt=(r.ban===null||r.ban===undefined)?"غير محظور":(r.ban===0?"محظور دائماً":(r.ban>Date.now()?"محظور حتى "+new Date(r.ban).toLocaleString("ar"):"انتهى الحظر"));
+    const bs=document.createElement("select");[[1,"ساعة"],[24,"24 ساعة"],[168,"أسبوع"],[720,"شهر"],[0,"دائم"]].forEach(([v,t])=>bs.add(new Option(t,v)));
+    const br=document.createElement("input");br.placeholder="سبب الحظر";
+    const bb=el("button","danger","حظر");bb.onclick=async()=>{const x=await api("/api/admin-action",{action:"ban",uid,hours:Number(bs.value),reason:br.value});toast(x.ok?"تم الحظر":x.msg);if(x.ok)show(uid)};
+    const ub=el("button","pri","رفع الحظر");ub.onclick=async()=>{const x=await api("/api/admin-action",{action:"unban",uid});toast(x.ok?"تم رفع الحظر":x.msg);if(x.ok)show(uid)};
+    const bw=el("div","pbtns2");bw.append(bb,ub);
+    out.append(admCard("الحظر · "+bt,[admField("المدة",bs),admField("السبب",br),bw]));
+    out.append(admCard("آخر العمليات",[lg]))};
+  go.onclick=()=>{const v=q.value.trim();if(v)show(v)};
+  const sr=el("div","drow");sr.append(q,go);body.append(admCard("بحث عن مستخدم",[sr]));
+  body.append(out)}
+async function admEconomy(body){body.replaceChildren();
+  const cfg=(await get(ref(db,"site/config"))).val()||{};
+  const base=numIn(cfg.dailyBase||100,1);
+  const sb=el("button","pri","حفظ");sb.onclick=async()=>{const n=Number(base.value);if(!(n>0))return toast("قيمة غير صحيحة");try{await set(ref(db,"site/config/dailyBase"),n);toast("تم الحفظ")}catch(e){toast(e.code)}};
+  const dr=el("div","drow");dr.append(admField("الهدية الأساسية لليوم الأول (تزيد 50 لكل يوم)",base),sb);body.append(admCard("الهدية اليومية",[dr]));
+  const cur=Array.isArray(cfg.vipPrices)?cfg.vipPrices:DEF_VIP;
+  const inputs=[];const grid=el("div","vgrid");
+  for(let l=1;l<=12;l++){const i=numIn(cur[l]??DEF_VIP[l],1);inputs.push(i);grid.append(admField("VIP "+l+" · "+VIP_NAMES[l],i))}
+  const sv=el("button","pri","حفظ أسعار VIP");sv.onclick=async()=>{const arr=[0,...inputs.map(i=>Number(i.value))];if(arr.slice(1).some(x=>!(x>0)))return toast("كل الأسعار لازم تكون أكبر من صفر");try{await set(ref(db,"site/config/vipPrices"),arr);toast("تم حفظ أسعار VIP")}catch(e){toast(e.code)}};
+  body.append(admCard("أسعار رتب VIP (بالعملات)",[grid,sv]))}
+async function admShop(body){body.replaceChildren();
+  const L=(await get(ref(db,"site/shop"))).val()||[];const packs=(Array.isArray(L)?L:Object.values(L)).map(x=>({...x}));
+  const list=el("div","pblist");
+  const row=p=>{const r=el("div","pbrow");const c=numIn(p.c,1),pr=document.createElement("input");pr.type="text";pr.placeholder="السعر (مثلاً 5$)";pr.value=p.p||"";
+    c.oninput=()=>p.c=Number(c.value);pr.oninput=()=>p.p=pr.value;const rm=el("button","lnk","حذف");rm.onclick=()=>{packs.splice(packs.indexOf(p),1);r.remove()};
+    r.append(c,pr,rm);return r};
+  packs.forEach(p=>list.append(row(p)));
+  const add=el("button","lnk","+ باقة");add.onclick=()=>{const p={c:100,p:""};packs.push(p);list.append(row(p))};
+  const sv=el("button","pri","حفظ الباقات");sv.onclick=async()=>{const clean=packs.filter(p=>p.c>0).map(p=>({c:Number(p.c),p:p.p||""}));try{await set(ref(db,"site/shop"),clean);toast("تم حفظ "+clean.length+" باقة")}catch(e){toast(e.code)}};
+  body.append(admCard("باقات العملات",[list,add,sv]))}
+async function admPopup(body){body.replaceChildren();
+  const cur=(await get(ref(db,"site/popup"))).val()||{};PB=(cur.buttons||[]).map(x=>({...x}));
+  const tx=document.createElement("textarea");tx.rows=4;tx.placeholder="النص…";tx.value=cur.text||"";
+  const im=document.createElement("input");im.type="url";im.placeholder="رابط الصورة (اختياري)";im.value=cur.img||"";
+  const list=el("div","pblist");PB.forEach(bt=>list.append(pbRow(bt)));
+  const add=el("button","lnk","+ إضافة زر");add.onclick=()=>{const bt={label:"",type:"coins",amount:100,primary:false};PB.push(bt);list.append(pbRow(bt))};
+  const build=()=>({version:String(Date.now()),text:tx.value.trim(),img:im.value.trim()||null,
+    buttons:PB.filter(b=>b.label&&(b.type=="coins"?Number(b.amount)>0:/^https?:\/\//.test(b.url||""))).map(b=>b.type=="coins"
+      ?{label:b.label,type:"coins",amount:Number(b.amount),primary:!!b.primary}:{label:b.label,type:"link",url:b.url,primary:!!b.primary})});
+  const pv=el("button","lnk","معاينة");pv.onclick=()=>showPromo(build(),null);
+  const pub=el("button","pri","نشر للجميع");pub.onclick=async()=>{const o=build();if(!o.text&&!o.img)return toast("أضف نص أو صورة");try{await set(ref(db,"site/popup"),o);toast("تم النشر")}catch(e){toast(e.code)}};
+  const clr=el("button","lnk","إيقاف النافذة");clr.onclick=async()=>{try{await remove(ref(db,"site/popup"));toast("تم الإيقاف")}catch(e){toast(e.code)}};
+  const bt2=el("div","pbtns2");bt2.append(pv,pub,clr);body.append(admCard("نافذة الترحيب",[tx,im,list,add,bt2]))}
+
+async function admReports(body){body.replaceChildren();const r=await api("/api/admin-action",{action:"list_reports"});
+  if(!r.ok)return body.append(el("div","empty-s",r.msg||"تعذر"));
+  if(!r.rows.length)return body.append(el("div","empty-s","لا توجد بلاغات"));
+  r.rows.forEach(x=>{const row=el("div","dpanel");
+    row.append(el("b",0,(x.byN||"مستخدم")+" بلّغ عن "+(x.uN||"مستخدم")),el("p","mut",(x.why||"")+(x.txt?" · "+x.txt:"")),el("small","mut",x.at?new Date(x.at).toLocaleString("ar"):""));
+    const bh=el("button","danger","حظر 24 ساعة");bh.onclick=async()=>{const y=await api("/api/admin-action",{action:"ban",uid:x.u,hours:24,reason:"بلاغ: "+(x.why||"")});toast(y.ok?"تم الحظر":y.msg)};
+    const dl=el("button","lnk","إغلاق البلاغ");dl.onclick=async()=>{const y=await api("/api/admin-action",{action:"close_report",rid:x.id});if(y.ok){row.remove();toast("أُغلق البلاغ")}else toast(y.msg)};
+    const bw=el("div","pbtns2");bw.append(bh,dl);row.append(bw);body.append(row)})}
+async function admRooms(body){body.replaceChildren();const rm=(await get(ref(db,"rooms"))).val()||{};
+  const ks=Object.keys(rm);
+  if(!ks.length)return body.append(el("div","empty-s","لا توجد غرف"));
+  ks.forEach(k=>{const r=rm[k];const mem=Object.keys(r.members||{}).length;const row=el("div","dpanel");
+    row.append(el("b",0,r.name||k),el("p","mut","المالك: "+(r.ownerName||"—")+" · الأعضاء: "+mem+" · "+(r.state?.v?"مباشر":"متوقف")));
+    const del=el("button","danger","حذف الغرفة");
+    del.onclick=async()=>{if(!confirm("حذف الغرفة نهائياً؟"))return;try{await remove(ref(db,"rooms/"+k));api("/api/admin-action",{action:"log",text:"delete_room "+(r.name||k)});row.remove();toast("تم الحذف")}catch(e){toast(e.code)}};
+    const bw=el("div","pbtns2");bw.append(del);row.append(bw);body.append(row)})}
+function admBroadcast(body){body.replaceChildren();
+  const t=document.createElement("textarea");t.rows=3;t.placeholder="نص الإشعار (يوصل لكل المستخدمين)";
+  const b=el("button","pri","إرسال للجميع");
+  b.onclick=async()=>{if(!t.value.trim())return toast("اكتب نص");if(!confirm("إرسال هذا الإشعار لكل المستخدمين؟"))return;b.disabled=true;const r=await api("/api/admin-broadcast",{text:t.value});b.disabled=false;toast(r.ok?"أُرسل إلى "+r.sent+" مستخدم":r.msg);if(r.ok)t.value=""};
+  body.append(admCard("إشعار جماعي",[t,b]))}
+async function admAudit(body){body.replaceChildren();const r=await api("/api/admin-audit");
+  if(!r.ok)return body.append(el("div","empty-s",r.msg||"تعذر تحميل السجل"));
+  const list=el("div","dlist");
+  r.rows.forEach(x=>{const d=el("div","dlog");
+    d.textContent=(x.at?new Date(x.at).toLocaleString("ar"):"")+" · "+x.action+(x.uid?" · "+String(x.uid).slice(0,10)+"…":"")+(x.amount!=null?" · "+x.amount:"")+(x.hours!=null?" · "+(x.hours||"دائم"):"");
+    list.append(d)});
+  body.append(admCard("سجل الإجراءات (آخر 100)",[list]))}
+function admBackup(body){body.replaceChildren();
+  const ex=el("button","pri","تصدير الإعدادات");
+  ex.onclick=async()=>{const [c,sh,p]=await Promise.all([get(ref(db,"site/config")),get(ref(db,"site/shop")),get(ref(db,"site/popup"))]);
+    const data={exportedAt:new Date().toISOString(),config:c.val(),shop:sh.val(),popup:p.val()};
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="xwatch-settings.json";a.click()};
+  const fi=document.createElement("input");fi.type="file";fi.accept="application/json";
+  const im=el("button","pri","استيراد من ملف");
+  im.onclick=async()=>{const f=fi.files[0];if(!f)return toast("اختر ملف أولاً");
+    try{const d=JSON.parse(await f.text());if(d.config)await set(ref(db,"site/config"),d.config);if(d.shop)await set(ref(db,"site/shop"),d.shop);if(d.popup)await set(ref(db,"site/popup"),d.popup);toast("تم الاستيراد")}catch(e){toast("ملف غير صالح")}};
+  body.append(admCard("نسخ احتياطي للإعدادات",[el("p","mut","يصدّر الإعدادات والباقات ونافذة الترحيب. لا يشمل الأرصدة أو المستخدمين."),ex,fi,im]))}
+
+async function admMods(body){body.replaceChildren();
+  const r=await api("/api/admin-mods",{op:"list"});if(!r.ok)return body.append(el("div","empty-s",r.msg||"تعذر"));
+  const list=el("div","dlist");
+  r.rows.forEach(m=>{const row=el("div","dlog");row.textContent=m.uid+" · "+(m.perms||[]).join("، ");
+    const rm=el("button","lnk","إزالة");rm.onclick=async()=>{const y=await api("/api/admin-mods",{op:"set",uid:m.uid,perms:[]});toast(y.ok?"أُزيل المشرف":y.msg);drawDash()};
+    row.append(rm);list.append(row)});
+  const uid=document.createElement("input");uid.placeholder="UID المشرف";
+  const boxes={};const pw=el("div","pbtns2");
+  [["stats","الإحصائيات"],["users","المستخدمون والحظر"],["reports","البلاغات"],["economy","الاقتصاد والعملات"]].forEach(([k,t])=>{const c=document.createElement("input");c.type="checkbox";boxes[k]=c;const l=el("label","pchk");l.append(c,document.createTextNode(" "+t));pw.append(l)});
+  const save=el("button","pri","حفظ الصلاحيات");
+  save.onclick=async()=>{const v=uid.value.trim();if(!v)return toast("أدخل UID");const perms=Object.keys(boxes).filter(k=>boxes[k].checked);
+    const y=await api("/api/admin-mods",{op:"set",uid:v,perms});toast(y.ok?(perms.length?"تم حفظ الصلاحيات":"أُزيل المشرف"):y.msg);if(y.ok)drawDash()};
+  body.append(admCard("المشرفون الحاليون",[list]));
+  body.append(admCard("إضافة مشرف أو تعديل صلاحياته",[admField("UID",uid),pw,save]));
+  body.append(el("p","mut","المشرف يشوف فقط التبويبات اللي تعطيه صلاحيتها، ولا يقدر يغيّر الإعدادات أو الباقات أو نافذة الترحيب أو يشوف السجل الكامل."))}
+function admSystem(body){body.replaceChildren();
+  body.append(admCard("الحساب والنظام",[
+    el("p","mut","هذي الإعدادات ثابتة في Vercel (Environment Variables) وما تنعدّل من هنا:"),
+    el("p",0,"TELEGRAM_BOT_TOKEN · TELEGRAM_BOT_USERNAME · TELEGRAM_CHANNEL · TELEGRAM_WEBHOOK_SECRET · FIREBASE_SERVICE_ACCOUNT"),
+    (()=>{const b=el("button","lnk","لوحة الإدارة القديمة");b.onclick=()=>{show("admin");adTab(adt)};return b})(),
+    (()=>{const row=el("div","drow");const th=numIn("",0);get(ref(db,"site/config/alerts/signupsPerDay")).then(x=>th.value=x.val()||"");
+      const sv=el("button","pri","حفظ التنبيه");sv.onclick=async()=>{try{await set(ref(db,"site/config/alerts/signupsPerDay"),Number(th.value)||0);toast("تم الحفظ")}catch(e){toast(e.code)}};
+      row.append(admField("تنبيه عند وصول التسجيلات اليومية إلى (0 = بدون تنبيه)",th),sv);return row})()]))}
+$("dashRefresh").onclick=()=>drawDash();
+$("adminb").onclick=()=>{show("dash");drawDash()};
 
 /* ---- الإشعارات والتفاعلات والمتابعات ---- */
 let nl,N={},NTAB="notif",PIMG={},rinfo,NGOT=-1;
@@ -897,7 +1121,7 @@ function openEdit(){const d=U[me.uid]||{};$("ename").value=d.name||me.displayNam
 /* الإعداد الأولي */
 applyLang();
 let mbl;function loadMB(){if(mbl)return;mbl=1;ucl=1;onValue(ref(db,"userChats/"+me.uid),s=>{UC=s.val()||{};checkNewMsgs();const un=Object.values(UC).filter(c=>c&&c.unread&&c.from!==me.uid).length;document.querySelectorAll(".mbadge").forEach(b=>{b.hidden=!un;b.textContent=un>9?"9+":un});if(vw=="msgs")drawList()},e=>console.warn("userChats read failed:",e.code))}
-const boot=()=>{if(me.email===ADMIN)set(ref(db,"site/ownerUid"),me.uid).catch(()=>{});loadTgWidget();updNotifBtn();show("lobby");loadRooms();loadU();loadN();loadF();loadPres();loadMB();loadNotes();loadCoins();claimGifts()};
+const boot=()=>{loadMyPerms();loadPopup();if(me.email===ADMIN)set(ref(db,"site/ownerUid"),me.uid).catch(()=>{});renderTg();updNotifBtn();show("lobby");loadRooms();loadU();loadN();loadF();loadPres();loadMB();loadNotes();loadCoins();claimGifts()};
 let SD={};
 async function gate(){let d;try{d=(await get(ref(db,"users/"+me.uid))).val()||{}}catch{return boot()}
   if(d.username&&d.country&&d.age&&d.gender)return boot();

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+<defs><linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111827"/><stop offset=".5" stop-color="#e5e7eb"/><stop offset="1" stop-color="#facc15"/></linearGradient><radialGradient id="face" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f9fafb"/><stop offset="1" stop-color="#d1d5db"/><stop offset="1" stop-color="#111827"/></radialGradient><linearGradient id="crown" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#a16207"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e5e7eb" stop-opacity=".9"/><stop offset="1" stop-color="#e5e7eb" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="120" cy="134" r="104" fill="url(#glow)" opacity=".55"/>
+<path d="M80 120 C40 80 20 50 14 24 C44 36 62 54 78 84 C50 74 36 78 30 92 C54 98 66 108 80 120 Z" fill="url(#crown)" stroke="#facc15" stroke-width="2"/><path d="M160 120 C200 80 220 50 226 24 C196 36 178 54 162 84 C190 74 204 78 210 92 C186 98 174 108 160 120 Z" fill="url(#crown)" stroke="#facc15" stroke-width="2"/><g><animateTransform attributeName="transform" type="rotate" from="0 120 120" to="360 120 120" dur="14s" repeatCount="indefinite"/>
+<circle cx="120" cy="124" r="92" fill="url(#ring)" stroke="#ffffff55" stroke-width="3"/>
+<circle cx="120" cy="124" r="78" fill="none" stroke="#ffffff66" stroke-width="2" stroke-dasharray="3 5"/>
+<circle cx="120" cy="124" r="66" fill="url(#face)" stroke="#00000044" stroke-width="3"/>
+<path d="M80 150 Q120 180 160 150" fill="none" stroke="#ffffff55" stroke-width="3"/>
+</g>
+
+
+
+<text x="120" y="142" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="46" fill="#111827">11</text>
+<rect x="66" y="206" width="108" height="24" rx="12" fill="#0b0b1a" opacity=".85"/>
+<text x="120" y="223" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" fill="#ffffff">VIP 11 · خالد</text>
+</svg>

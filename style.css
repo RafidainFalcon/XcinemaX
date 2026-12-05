@@ -504,3 +504,81 @@ table,pre,code{max-width:100%;overflow:auto}
 .dt.vip{background:linear-gradient(135deg,#f59e0b,#fde68a);color:#3b0764}
 .dt.vip span{color:#3b0764}
 .dcard .lnk{color:#fff !important}
+
+/* ---- v26: شريط العملات + رتب VIP + نافذة الترحيب ---- */
+.coinpill{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1e1b4b,#7c3aed);border-radius:99px;padding:3px 4px 3px 8px;color:#fff;font-weight:800;font-size:14px;box-shadow:0 4px 14px #7c3aed55;white-space:nowrap}
+.coinpill>img{width:22px;height:22px}
+.coinpill .xplus{width:24px;height:24px;border-radius:50%;border:0;background:#fff;color:#4c1d95;font-size:17px;font-weight:900;line-height:1;cursor:pointer}
+.vipb{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font:800 10px/1.2 system-ui;color:#fff;background:linear-gradient(135deg,#92400e,#d97706);margin-inline-start:2px}
+.vipb.lv1{background:linear-gradient(135deg,#92400e,#d97706)}
+.vipb.lv2{background:linear-gradient(135deg,#64748b,#e2e8f0);color:#0f172a}
+.vipb.lv3{background:linear-gradient(135deg,#b45309,#fde68a);color:#422006}
+.vipb.lv4{background:linear-gradient(135deg,#0ea5e9,#e0f2fe);color:#0c4a6e}
+.vipb.lv5{background:linear-gradient(135deg,#06b6d4,#a5f3fc,#6366f1);color:#082f49}
+.vipb.lv6,.vipb.lv7,.vipb.lv8,.vipb.lv9,.vipb.lv10,.vipb.lv11,.vipb.lv12{background-size:200% 100%;animation:vshine 2.4s linear infinite}
+.vipb.lv6{background-image:linear-gradient(90deg,#f59e0b,#fde047,#fb923c,#f59e0b);color:#422006}
+.vipb.lv7{background-image:linear-gradient(90deg,#7c3aed,#c084fc,#a21caf,#7c3aed);color:#fff}
+.vipb.lv8{background-image:linear-gradient(90deg,#be123c,#fb7185,#fbbf24,#be123c);color:#fff}
+.vipb.lv9{background-image:linear-gradient(90deg,#1e3a8a,#60a5fa,#a78bfa,#1e3a8a);color:#fff}
+.vipb.lv10{background-image:linear-gradient(90deg,#0f766e,#5eead4,#f0abfc,#0f766e);color:#042f2e}
+.vipb.lv11{background-image:linear-gradient(90deg,#111827,#e5e7eb,#fde68a,#111827);color:#111827}
+.vipb.lv12{background-image:linear-gradient(90deg,#4c1d95,#f0abfc,#fef08a,#22d3ee,#4c1d95);color:#fff;box-shadow:0 0 12px #f0abfc88}
+@keyframes vshine{to{background-position:200% 0}}
+.promod{border:0;padding:0;background:transparent;margin:auto}
+.promod::backdrop{background:#000b}
+.pcard{position:relative;width:min(92vw,380px);background:linear-gradient(160deg,#1e1b4b,#4c1d95);color:#fff;border-radius:24px;padding:14px 16px 18px;text-align:center;display:grid;gap:12px;box-shadow:0 24px 70px #000c}
+.pclose{position:absolute;top:10px;inset-inline-end:10px}
+.pimg{width:100%;border-radius:16px;max-height:300px;object-fit:cover}
+.ptx{font-size:15px;line-height:1.7;white-space:pre-line}
+.pbtns{display:grid;gap:8px}
+.pbtns button{width:100%}
+
+/* ---- v27: VIP وبطاقات المتجر ولوحة الإدارة ---- */
+.vipgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.vipcard{border-radius:18px;padding:14px;display:grid;gap:8px;justify-items:center;text-align:center;background:var(--card);border:1px solid var(--line)}
+.vipcard .vipb{font-size:12px;padding:4px 10px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:6px}
+.kpi small{color:var(--mut)}.kpi b{font-size:22px}
+.dpanel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
+.dpanel h3{margin:0 0 12px;font-size:16px}
+.dbars{display:flex;align-items:flex-end;gap:8px;height:180px}
+.dcol{flex:1;display:grid;grid-template-rows:auto 1fr auto;height:100%;align-items:end;justify-items:center;gap:4px;min-width:0}
+.dbar{width:70%;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#a855f7,#6d28d9);align-self:end;transition:height .6s}
+.dbar.v{background:linear-gradient(180deg,#f59e0b,#b45309)}
+.dval,.dlab{font-size:11px;color:var(--mut);white-space:nowrap}
+.drow{display:grid;gap:8px;align-items:center}
+.drow input,.dpanel textarea{width:100%;border-radius:12px;border:1px solid var(--line);padding:10px;font:inherit;background:var(--field);color:var(--tx)}
+.dpanel button{margin-top:8px}
+
+/* ---- v29: محرر نافذة الترحيب ---- */
+.pblist{display:grid;gap:8px;margin:8px 0}
+.pbrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--field);border-radius:14px;padding:8px}
+.pbrow input,.pbrow select{flex:1 1 110px;min-width:0;border-radius:10px;border:1px solid var(--line);padding:8px;background:var(--card);color:var(--tx);font:inherit}
+.pchk{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
+.pbtns2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.dpanel details{margin-top:10px}
+.dpanel details textarea{width:100%;font:12px monospace;border-radius:12px;border:1px solid var(--line);padding:8px;background:var(--field);color:var(--tx)}
+
+/* ---- v30: صفحات منفصلة (المهام / المتجر) ---- */
+.dailyBig{width:100%;margin:6px 0 16px;padding:14px;font-size:16px}
+#tasks .xcard{margin-top:0}
+
+/* ---- v31: شارات VIP المصممة (SVG) ---- */
+.vipimg{width:96px;height:96px;display:block;margin:0 auto;filter:drop-shadow(0 6px 12px #0006)}
+.xvipimg{width:24px;height:24px;display:inline-block;vertical-align:middle;margin-inline-end:4px}
+#xvip{display:inline-flex;align-items:center;gap:2px;padding:1px 8px 1px 2px}
+
+/* ---- v32: لوحة الإدارة المتكاملة ---- */
+.dtabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.dtab{flex:none;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--tx);padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.dtab.act{background:linear-gradient(135deg,var(--pri),#6d28d9);color:#fff;border-color:transparent}
+.afield{display:grid;gap:4px;font-size:12px;color:var(--mut);flex:1 1 150px;min-width:0}
+.afield input,.afield select{width:100%;border-radius:10px;border:1px solid var(--line);padding:9px;background:var(--field);color:var(--tx);font:inherit}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.dlog{font-size:12px;padding:8px 10px;border-radius:10px;background:var(--field);margin-top:6px}
+.dlist{display:grid;gap:4px;max-height:260px;overflow:auto}
+.drow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}
+.drow>*{flex:1 1 140px}
+.drow>button{flex:0 0 auto}
+.dpanel .pbtns2 button{flex:0 0 auto}
