@@ -1,4 +1,6 @@
 const admin = require("firebase-admin");
+const DAY = 24 * 60 * 60 * 1000;
+
 function init() {
   if (!admin.apps.length) {
     const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || "null");
@@ -13,24 +15,45 @@ async function authUser(req) {
   if (!t) return null;
   return (await init().auth().verifyIdToken(t)).uid;
 }
-async function logCoin(db, uid, data) {
-  await db.ref(`coinLog/${uid}`).push({ ...data, at: admin.database.ServerValue.TIMESTAMP });
-}
 
-const DAY = 24 * 60 * 60 * 1000;
+// Day k of the 7-day cycle gives 100 + 50*(k-1) coins. Day 7 also grants VIP 1.
+const rewardFor = d => 100 + 50 * (d - 1);
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ ok: false });
   try {
     const uid = await authUser(req);
     if (!uid) return res.status(401).json({ ok: false, msg: "سجّل دخولك" });
     const db = init().database();
+    const now = Date.now();
     const out = await db.ref(`coins/${uid}`).transaction(cur => {
       cur = cur || { bal: 0 };
-      if (Date.now() - (cur.dailyAt || 0) < DAY) return;
-      cur.dailyAt = Date.now(); cur.bal = (cur.bal || 0) + 100; return cur;
+      const last = cur.dailyAt || 0;
+      if (now - last < DAY) return;                       // abort: already claimed in the last 24h
+      const continues = last > 0 && now - last < 2 * DAY; // claimed yesterday -> streak continues
+      cur.streak = continues ? ((cur.streak || 0) % 7) + 1 : 1;
+      const reward = rewardFor(cur.streak);
+      cur.dailyAt = now;
+      cur.bal = (cur.bal || 0) + reward;
+      if (cur.streak === 7) cur.vip = Math.max(cur.vip || 0, 1);
+      cur.lastReward = reward;
+      return cur;
     });
-    if (out.committed) await logCoin(db, uid, { type: "daily", amount: 100 });
     const v = out.snapshot.val() || {};
-    res.json({ ok: true, granted: out.committed, bal: v.bal || 0, nextIn: Math.max(0, (v.dailyAt || 0) + DAY - Date.now()) });
-  } catch (e) { console.error(e); res.status(500).json({ ok: false, msg: "خطأ في السيرفر" }); }
+    if (out.committed) {
+      await db.ref(`coinLog/${uid}`).push({ type: "daily", amount: v.lastReward, day: v.streak, at: admin.database.ServerValue.TIMESTAMP });
+    }
+    res.json({
+      ok: true,
+      granted: out.committed,
+      day: v.streak || 1,
+      reward: v.lastReward || 0,
+      vip: v.vip || 0,
+      bal: v.bal || 0,
+      nextIn: Math.max(0, (v.dailyAt || 0) + DAY - now)
+    });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, msg: "خطأ في السيرفر" });
+  }
 };
