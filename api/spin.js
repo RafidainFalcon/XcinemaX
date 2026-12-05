@@ -25,6 +25,15 @@ function pickIndex() {
   return PRIZES.length - 1;
 }
 
+const today = () => new Date().toISOString().slice(0, 10);
+async function bump(db, type, n = 1) {
+  await db.ref(`stats/events/${today()}/${type}`).transaction(v => (v || 0) + n);
+}
+async function alertOwner(db, text) {
+  const owner = (await db.ref("site/ownerUid").get()).val();
+  if (!owner) return;
+  await db.ref(`notifs/${owner}`).push({ ty: "sys", t: "🚨 " + text, from: owner, fn: "XWatch", at: admin.database.ServerValue.TIMESTAMP, read: false });
+}
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ ok: false });
   try {
@@ -41,6 +50,8 @@ module.exports = async (req, res) => {
     });
     if (!out.committed) return res.json({ ok: false, msg: "تقدر تلف العجلة مرة وحدة باليوم" });
     await logCoin(db, uid, { type: "spin", amount: prize });
+    await bump(db, "spin");
+    if (prize >= 10000) await alertOwner(db, "ربح مستخدم الجائزة الكبرى 10,000 XCoin");
     res.json({ ok: true, idx, v: prize, bal: out.snapshot.val()?.bal || 0 });
   } catch (e) { console.error(e); res.status(500).json({ ok: false, msg: "خطأ في السيرفر" }); }
 };

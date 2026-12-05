@@ -17,8 +17,17 @@ async function authUser(req) {
 }
 
 // Day k of the 7-day cycle gives 100 + 50*(k-1) coins. Day 7 also grants VIP 1.
-const rewardFor = d => 100 + 50 * (d - 1);
+const rewardFor = (d, base) => base + 50 * (d - 1);
 
+const today = () => new Date().toISOString().slice(0, 10);
+async function bump(db, type, n = 1) {
+  await db.ref(`stats/events/${today()}/${type}`).transaction(v => (v || 0) + n);
+}
+async function alertOwner(db, text) {
+  const owner = (await db.ref("site/ownerUid").get()).val();
+  if (!owner) return;
+  await db.ref(`notifs/${owner}`).push({ ty: "sys", t: "🚨 " + text, from: owner, fn: "XWatch", at: admin.database.ServerValue.TIMESTAMP, read: false });
+}
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ ok: false });
   try {
@@ -26,13 +35,14 @@ module.exports = async (req, res) => {
     if (!uid) return res.status(401).json({ ok: false, msg: "سجّل دخولك" });
     const db = init().database();
     const now = Date.now();
+    const base = Number((await db.ref("site/config/dailyBase").get()).val()) || 100;
     const out = await db.ref(`coins/${uid}`).transaction(cur => {
       cur = cur || { bal: 0 };
       const last = cur.dailyAt || 0;
       if (now - last < DAY) return;                       // abort: already claimed in the last 24h
       const continues = last > 0 && now - last < 2 * DAY; // claimed yesterday -> streak continues
       cur.streak = continues ? ((cur.streak || 0) % 7) + 1 : 1;
-      const reward = rewardFor(cur.streak);
+      const reward = rewardFor(cur.streak, base);
       cur.dailyAt = now;
       cur.bal = (cur.bal || 0) + reward;
       if (cur.streak === 7) cur.vip = Math.max(cur.vip || 0, 1);
@@ -41,6 +51,8 @@ module.exports = async (req, res) => {
     });
     const v = out.snapshot.val() || {};
     if (out.committed) {
+      await bump(db, "daily");
+      await db.ref("stats/daily/" + new Date().toISOString().slice(0, 10)).transaction(n => (n || 0) + 1);
       await db.ref(`coinLog/${uid}`).push({ type: "daily", amount: v.lastReward, day: v.streak, at: admin.database.ServerValue.TIMESTAMP });
     }
     res.json({

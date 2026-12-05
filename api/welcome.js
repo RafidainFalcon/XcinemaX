@@ -17,6 +17,15 @@ async function logCoin(db, uid, data) {
   await db.ref(`coinLog/${uid}`).push({ ...data, at: admin.database.ServerValue.TIMESTAMP });
 }
 
+const today = () => new Date().toISOString().slice(0, 10);
+async function bump(db, type, n = 1) {
+  await db.ref(`stats/events/${today()}/${type}`).transaction(v => (v || 0) + n);
+}
+async function alertOwner(db, text) {
+  const owner = (await db.ref("site/ownerUid").get()).val();
+  if (!owner) return;
+  await db.ref(`notifs/${owner}`).push({ ty: "sys", t: "🚨 " + text, from: owner, fn: "XWatch", at: admin.database.ServerValue.TIMESTAMP, read: false });
+}
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ ok: false });
   try {
@@ -28,7 +37,16 @@ module.exports = async (req, res) => {
       if (cur.welcomed) return;
       cur.welcomed = true; cur.bal = (cur.bal || 0) + 100; return cur;
     });
-    if (out.committed) await logCoin(db, uid, { type: "welcome", amount: 100 });
+    if (out.committed) {
+      await logCoin(db, uid, { type: "welcome", amount: 100 });
+      await bump(db, "signup");
+      const th = Number((await db.ref("site/config/alerts/signupsPerDay").get()).val()) || 0;
+      if (th) {
+        const n = Number((await db.ref(`stats/events/${today()}/signup`).get()).val()) || 0;
+        const done = (await db.ref(`stats/alerted/${today()}/signup`).get()).val();
+        if (n >= th && !done) { await db.ref(`stats/alerted/${today()}/signup`).set(true); await alertOwner(db, `وصل عدد التسجيلات اليوم إلى ${n}`); }
+      }
+    }
     res.json({ ok: true, granted: out.committed, bal: out.snapshot.val()?.bal || 0 });
   } catch (e) { console.error(e); res.status(500).json({ ok: false, msg: "خطأ في السيرفر" }); }
 };
