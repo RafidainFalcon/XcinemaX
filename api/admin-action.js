@@ -44,13 +44,45 @@ module.exports = async (req, res) => {
   try {
     const body = req.body || {};
     const action = body.action;
-    const need = ["grant","setvip","reset_daily"].includes(action) ? "economy"
+    const OWNER_ONLY = ["broadcast","audit","mods_list","mods_set"];
+    const need = OWNER_ONLY.includes(action) ? "owner" : ["grant","setvip","reset_daily"].includes(action) ? "economy"
                : action === "close_report" || action === "list_reports" ? "reports"
                : action === "log" ? "users" : "users";
     const adminUid = await adminUser(req, need);
     if (!adminUid) return res.status(403).json({ ok: false, msg: "ليس لديك صلاحية" });
     const db = init().database();
     const { uid, amount, level, note, hours, reason, text, rid } = body;
+
+    if (action === "broadcast") {
+      const text = String(body.text || "").trim().slice(0, 300);
+      if (!text) return res.json({ ok: false, msg: "اكتب نص الإشعار" });
+      const users = Object.keys((await db.ref("users").get()).val() || {});
+      const at = admin.database.ServerValue.TIMESTAMP;
+      for (let i = 0; i < users.length; i += 50) {
+        await Promise.all(users.slice(i, i + 50).map(u =>
+          db.ref(`notifs/${u}`).push({ ty: "sys", t: text, from: adminUid, fn: "XWatch", at, read: false })));
+      }
+      await audit(db, adminUid, "broadcast", null, { count: users.length, text: text.slice(0, 80) });
+      return res.json({ ok: true, sent: users.length });
+    }
+    if (action === "audit") {
+      const rows = (await db.ref("audit").limitToLast(100).get()).val() || {};
+      return res.json({ ok: true, rows: Object.values(rows).sort((a, b) => (b.at || 0) - (a.at || 0)) });
+    }
+    if (action === "mods_list") {
+      const v = (await db.ref("admins").get()).val() || {};
+      return res.json({ ok: true, rows: Object.keys(v).map(k => ({ uid: k, ...v[k] })) });
+    }
+    if (action === "mods_set") {
+      const MP = ["stats", "users", "reports", "economy"];
+      const mu = body.uid;
+      if (!mu || typeof mu !== "string" || mu.length > 128) return res.json({ ok: false, msg: "معرّف غير صالح" });
+      const list = (Array.isArray(body.perms) ? body.perms : []).filter(p => MP.includes(p));
+      if (!list.length) await db.ref(`admins/${mu}`).remove();
+      else await db.ref(`admins/${mu}`).set({ perms: list, by: adminUid, at: admin.database.ServerValue.TIMESTAMP });
+      await audit(db, adminUid, list.length ? "mod_set" : "mod_remove", mu, { perms: list.join(",") });
+      return res.json({ ok: true });
+    }
 
     if (action === "log") { await audit(db, adminUid, String(text || "").slice(0, 120), null, {}); return res.json({ ok: true }); }
     if (action === "list_reports") {
