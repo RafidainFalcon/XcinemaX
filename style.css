@@ -582,3 +582,19 @@ table,pre,code{max-width:100%;overflow:auto}
 .drow>*{flex:1 1 140px}
 .drow>button{flex:0 0 auto}
 .dpanel .pbtns2 button{flex:0 0 auto}
+
+/* ---- v36: رصيد أبيض بظل خفيف + إصلاح تداخل المهام ---- */
+#top .row{flex-wrap:nowrap;align-items:center}
+.coinpill{background:#ffffff !important;color:#1e1b4b !important;border:1px solid #e9e5ff;box-shadow:0 8px 22px rgba(109,40,217,.16) !important;padding:4px 5px 4px 6px !important;flex:none;margin-inline-start:auto}
+.coinpill>img{width:28px !important;height:28px !important;filter:drop-shadow(0 2px 4px rgba(109,40,217,.35))}
+.coinpill .xplus{background:linear-gradient(135deg,#a855f7,#6d28d9) !important;color:#fff !important}
+.coinpill #xbal{font-weight:800;font-size:15px}
+#tgbox{display:grid;gap:8px;margin-top:10px}
+#tgbox button{width:100%;margin:0}
+#tgbox .lnk{color:#fff !important;border-color:#fff4 !important;background:transparent}
+.xtx{gap:8px}
+
+/* ---- v40: الرصيد الكبير ما يكسر الشريط ---- */
+.coinpill{max-width:min(62vw,260px);min-width:0;overflow:hidden}
+.coinpill #xbal{display:inline-block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(11px,3.6vw,15px);font-variant-numeric:tabular-nums}
+.coinpill .xplus{flex:none}
