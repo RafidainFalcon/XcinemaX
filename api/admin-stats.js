@@ -45,6 +45,7 @@ module.exports = async (req, res) => {
     if (!(await adminUser(req, "stats"))) return res.status(403).json({ ok: false, msg: "ليس لديك صلاحية" });
     const db = init().database();
     const coins = (await db.ref("coins").get()).val() || {};
+    const registered = Object.keys((await db.ref("users").get()).val() || {}).length;
     const vipDist = Array(13).fill(0);
     let users = 0, circulation = 0, vipUsers = 0;
     Object.values(coins).forEach(c => { users++; circulation += c.bal || 0; const l = c.vip || 0; if (l) { vipUsers++; vipDist[l]++; } });
@@ -53,6 +54,7 @@ module.exports = async (req, res) => {
     const ev = (await db.ref("stats/events").limitToLast(7).get()).val() || {};
     const events = Object.keys(ev).sort().map(k => ({ day: k, ...ev[k] }));
     const base = Number((await db.ref("site/config/dailyBase").get()).val()) || 100;
+    users = Math.max(users, registered);
     res.json({ ok: true, users, circulation, vipUsers, vipDist: vipDist.slice(1), daily, events, base });
   } catch (e) { console.error(e); res.status(500).json({ ok: false, msg: "خطأ في السيرفر" }); }
 };
